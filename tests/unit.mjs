@@ -11,6 +11,7 @@ import { BLOCKS, ID } from '../shared/blocks.js';
 import { HEART, HEART_ZONE, SPAWN, STATIONS, WORLD_X, WORLD_Y, WORLD_Z, isProtected } from '../shared/constants.js';
 import { generateExpedition } from '../shared/expedition.js';
 import { generateRace } from '../shared/race.js';
+import { generateTrack, trackProblems, TRACK_W } from '../shared/kartTrack.js';
 import { questsFor } from '../src/game/progression.js';
 import { reachable } from './reach.mjs';
 
@@ -122,7 +123,7 @@ for (const seed of seeds) {
 
 // ---------- 5. Nada de marcas ni personajes de otros ----------
 {
-  const banned = /snoopy|peanuts|hello ?kitty|sanrio|cinnamoroll|minecraft|creeper|rainbow ?six|\bsiege\b|pok[eé]mon|pikachu|nintendo|kirby|disney|mario\b|zelda|fortnite|roblox|overcooked|animal crossing/i;
+  const banned = /snoopy|peanuts|hello ?kitty|sanrio|cinnamoroll|minecraft|creeper|rainbow ?six|\bsiege\b|pok[eé]mon|pikachu|nintendo|kirby|disney|mario\b|zelda|fortnite|roblox|overcooked|animal crossing|\bcrocs\b|\btakis\b|mario ?kart/i;
   const hits = [];
   const walk = (dir) => {
     for (const f of readdirSync(dir)) {
@@ -145,6 +146,20 @@ for (const seed of seeds) {
   const heart = readFileSync(join(ROOT, 'src/world/heart.js'), 'utf8');
   check('El corazón lleva "15 de julio" tallado', heart.includes('15 de julio'));
   check('El corazón lleva "Siempre serás mi chiquilla"', /Siempre ser[aá]s mi chiquilla/.test(heart));
+}
+
+// ---------- 7. pistas de carritos ----------
+{
+  let bad = 0, minR = Infinity;
+  for (let seed = 1; seed <= 150; seed++) {
+    const T = generateTrack(seed * 977);
+    if (trackProblems(T).length || T.boxes.length < 6 || T.pads.length < 2) bad++;
+    for (let i = 0; i < T.M; i++) if (T.curv[i] > 0) minR = Math.min(minR, 1 / T.curv[i]);
+  }
+  check('Las pistas de carritos no se cruzan ni tienen curvas imposibles (150 semillas)', bad === 0, `${bad} malas`);
+  check('La curva más cerrada se puede tomar', minR >= TRACK_W * 0.7, `radio mínimo ${minR.toFixed(1)}`);
+  const a = generateTrack(4242), b = generateTrack(4242);
+  check('La misma semilla da la misma pista en los dos teléfonos', a.M === b.M && a.px.every((v, i) => v === b.px[i]));
 }
 
 console.log(`\n${passes} bien, ${fails} mal`);

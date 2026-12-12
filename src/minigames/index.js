@@ -5,3 +5,4 @@ import './defense.js';
 import './expedition.js';
 import './hide.js';
 import './race.js';
+import './karts.js';

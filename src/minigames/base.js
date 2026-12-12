@@ -132,7 +132,7 @@ export class BaseMode {
   }
 
   // ---------- fin, resultados y revancha ----------
-  results({ title, sub = '', lines = [], stars = 0, why = this.key, again = true, againLabel = null }) {
+  results({ title, sub = '', lines = [], stars = 0, why = this.key, again = true, againLabel = null, grid = false }) {
     if (this.resultsOpen) return;
     this.resultsOpen = true;
     this.reward(stars, why);
@@ -146,7 +146,8 @@ export class BaseMode {
       closable: false,
       render: (body) => {
         if (sub) body.appendChild(h('p', { class: 'center', style: { margin: '0 0 8px', fontSize: '18px' } }, sub));
-        for (const l of lines) body.appendChild(h('div', { class: 'row' }, h('div', { class: 'grow' }, l[0]), h('b', {}, String(l[1]))));
+        const box = grid ? body.appendChild(h('div', { class: 'res-grid' })) : body;
+        for (const l of lines) box.appendChild(h('div', { class: 'row' }, h('div', { class: 'grow' }, l[0]), h('b', {}, String(l[1]))));
         if (stars) body.appendChild(h('p', { class: 'center', style: { fontSize: '24px', margin: '10px 0 4px' } }, `+${stars} ⭐`));
         const row = h('div', { class: 'menu-row', style: { marginTop: '10px' } });
         row.appendChild(h('button', { class: 'btn', onclick: () => {

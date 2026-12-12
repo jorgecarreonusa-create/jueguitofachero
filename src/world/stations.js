@@ -12,8 +12,9 @@ const ACTIONS = {
   lucero: '✨ Ver el Lucero',
   buzon: '💌 Abrir el buzón',
   carrera: '☁️ Carrera de nubes',
+  karts: '🏎️ Carrera de carritos',
 };
-const ROT = { padel: Math.PI / 2, asado: Math.PI, portal: Math.PI / 2, escondidas: 0.4, campana: 0, buzon: -0.5, carrera: 0 };
+const ROT = { padel: Math.PI / 2, asado: Math.PI, portal: Math.PI / 2, escondidas: 0.4, campana: 0, buzon: -0.5, carrera: 0, karts: 0.3 };
 
 export class Stations {
   constructor(scene) {

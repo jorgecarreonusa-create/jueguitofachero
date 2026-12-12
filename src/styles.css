@@ -988,3 +988,14 @@ body.in-mode .toast { font-size: 14px; padding: 6px 14px; }
 .race-prog .rp-goal { left: 100%; }
 .race-prog .rp-me { left: 0; z-index: 2; }
 .race-prog .rp-other { left: 0; opacity: 0.85; }
+
+/* carrera de carritos */
+.kart-pos { position: absolute; top: calc(8px + var(--sat)); left: calc(12px + var(--sal, 0px)); display: flex; align-items: baseline; gap: 2px; color: #fff; text-shadow: 0 3px 0 rgba(224, 86, 127, 0.75), 0 6px 16px rgba(90, 70, 104, 0.35); pointer-events: none; }
+.kart-pos b { font-size: 44px; font-weight: 900; line-height: 1; }
+.kart-pos span { font-size: 20px; font-weight: 800; }
+.kart-map { position: absolute; top: calc(62px + var(--sat)); left: calc(10px + var(--sal, 0px)); width: 140px; height: 104px; background: rgba(255, 255, 255, 0.35); border-radius: 16px; pointer-events: none; }
+#ui .mg-layer .kart-map, #ui .mg-layer .kart-pos { pointer-events: none; }
+.abtn.kart-has { animation: kartPulse 0.9s ease-in-out infinite; background: rgba(255, 246, 200, 0.97); }
+@keyframes kartPulse { 50% { transform: scale(1.08); } }
+.res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.res-grid .row { margin: 0; padding: 6px 10px; font-size: 15px; }

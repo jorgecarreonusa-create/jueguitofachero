@@ -203,6 +203,7 @@ const DAILY_POOL = [
   { id: 'muebles', k: 'furniture', n: 3, text: 'Coloca 3 muebles', stars: 15 },
   { id: 'taller', k: 'crafted', n: 5, text: 'Fabrica 5 cosas en el taller', stars: 15 },
   { id: 'foto', k: 'photos', n: 1, text: 'Tómense una foto', stars: 10 },
+  { id: 'karts', k: 'kartRaces', n: 1, text: 'Jueguen una carrera de carritos', stars: 20 },
 ];
 const WEEKLY_POOL = [
   { id: 'w_noches', k: 'nightsDefended', n: 2, text: 'Defiendan 2 noches de Gruñones', stars: 90 },
@@ -212,6 +213,7 @@ const WEEKLY_POOL = [
   { id: 'w_expe', k: 'expeditions', n: 3, text: 'Exploren 3 islas de expedición', stars: 90 },
   { id: 'w_cofres', k: 'chests', n: 8, text: 'Abran 8 cofres', stars: 80 },
   { id: 'w_esconde', k: 'hideFound', n: 3, text: 'Encuéntrense 3 veces en escondidas', stars: 90 },
+  { id: 'w_karts', k: 'kartWins', n: 3, text: 'Ganen 3 carreras de carritos', stars: 90 },
 ];
 
 export function questsFor(date = new Date()) {
@@ -282,6 +284,8 @@ export const ALBUM_SECTIONS = [
       { id: 'mg:expedicion', name: 'Primera expedición', icon: '🧭' },
       { id: 'mg:parkour', name: 'Cima del parkour', icon: '⛰️' },
       { id: 'mg:carrera', name: 'Carrera de nubes', icon: '☁️' },
+      { id: 'mg:karts', name: 'Carrera de carritos', icon: '🏎️' },
+      { id: 'mg:karts_win', name: 'Primer lugar en carritos', icon: '🏆' },
       { id: 'pa:abrazo', name: 'Primer abrazo', icon: '🤗' },
       { id: 'pa:chocala', name: 'Primer chócala', icon: '🙌' },
       { id: 'pa:banca', name: 'Juntitos en la banca', icon: '🪑' },

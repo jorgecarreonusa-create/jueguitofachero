@@ -66,6 +66,7 @@ const GUIDE = [
   { key: 'asado', icon: '🍖', name: 'Asado', desc: 'Pedidos mexicanos y hondureños: ¡que no se queme nada!' },
   { key: 'escondidas', icon: '👀', name: 'Escondidas', desc: 'Disfrázate de mueble o busca con dron y cámaras.' },
   { key: 'carrera', icon: '☁️', name: 'Carrera de nubes', desc: 'Saltos sobre nubes de algodón contra el reloj.' },
+  { key: 'karts', icon: '🏎️', name: 'Carrera de carritos', desc: 'Derrapes, turbos y cajitas sorpresa contra Odi, Teo, Chuy y sus amigos.' },
   { key: 'portal', icon: '🧭', name: 'Expediciones', desc: 'Islas nuevas con cofres, cristales y una cumbre.' },
   { key: 'campana', icon: '🔔', name: 'Noche de defensa', desc: 'De noche, toquen la campanita para que lleguen los Gruñones.' },
   { key: 'lucero', icon: '✨', name: 'Lucero de la isla', desc: 'El corazón de la isla. Aquí se ve su nivel.' },
