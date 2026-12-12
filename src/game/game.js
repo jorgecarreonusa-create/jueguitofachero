@@ -273,6 +273,7 @@ export class Game {
     try {
       this.mode = new ModeClass(this, opts);
       this.pendingMode = null;
+      document.body.classList.add('in-mode');
     } catch (e) {
       console.error(e);
       try {
@@ -317,6 +318,7 @@ export class Game {
     const m = this.mode;
     if (!m) return;
     this.mode = null;
+    document.body.classList.remove('in-mode');
     try {
       m.dispose();
     } catch (e) {

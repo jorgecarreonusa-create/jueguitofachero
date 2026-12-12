@@ -286,6 +286,14 @@ export class Audio {
       case 'giggle':
         for (let i = 0; i < 4; i++) this.tone(700 + (i % 2) * 150, t + i * 0.09, 0.07, { type: 'sine', vol: 0.08 * v, slideTo: 900 });
         break;
+      case 'squeak':
+        // "¡pii-pii!" de juguete
+        this.tone(1250 * p, t, 0.08, { type: 'sine', vol: 0.2 * v, slideTo: 1700 * p });
+        this.tone(1300 * p, t + 0.13, 0.1, { type: 'sine', vol: 0.2 * v, slideTo: 1900 * p });
+        break;
+      case 'beep':
+        this.tone(1560 * p, t, 0.06, { type: 'square', vol: 0.05 * v });
+        break;
       case 'bell':
         this.tone(880, t, 1.2, { type: 'sine', vol: 0.15 * v });
         this.tone(1760 * 1.002, t, 0.8, { type: 'sine', vol: 0.05 * v });

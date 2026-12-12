@@ -267,6 +267,7 @@ export function furnitureGeometry(key) {
   // centrar en el origen de la celda (para rotar alrededor del centro)
   const g = m.geometry();
   g.translate(-0.5, 0, -0.5);
+  g.userData.shared = true; // la usan muchos objetos: nunca se libera
   furnitureGeoCache.set(key, g);
   return g;
 }

@@ -80,8 +80,9 @@ export class RemotePlayer {
   }
 
   // now: reloj de sesión (sincronizado con el servidor)
-  update(dt, now, world) {
-    const show = this.online && this.hasState && this.visible && !this.cineHide && !(this.st && this.st.mg);
+  // awayKey: en qué mundo aparte estoy yo ('' = la isla); solo se ve a la pareja si está en el mismo
+  update(dt, now, world, awayKey = '') {
+    const show = this.online && this.hasState && this.visible && !this.cineHide && !(this.st && this.st.mg) && ((this.st && this.st.aw) || '') === awayKey && !this.modeHide;
     this.avatar.root.visible = show;
     this.shadow.visible = show;
     if (!show) {
@@ -130,7 +131,7 @@ export class RemotePlayer {
     this.avatar.update(dt, { speed: this.sitting ? 0 : sp, onGround: g, sitting: this.sitting });
     const gy = world ? world.groundBelow(this.pos.x, this.pos.y + 0.5, this.pos.z) : this.pos.y;
     this.shadow.position.set(this.pos.x, (gy > -5 ? gy : this.pos.y) + 0.03, this.pos.z);
-    this.pet.root.visible = this.petOn;
+    this.pet.root.visible = this.petOn && !this.petHide;
     this.pet.update(dt, { pos: this.pos, yaw: this.yaw }, world);
   }
 
