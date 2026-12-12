@@ -138,7 +138,7 @@ export class Input extends Emitter {
     const dist = Math.hypot(tx, ty);
     if (dt < 320 && l.moved < 14) {
       this.emit('tap', { x: e.clientX, y: e.clientY, button: l.button });
-    } else if (dist > 28 && dt < 600) {
+    } else if (dist > 28 && dt < 900) {
       this.emit('swipe', { x0: l.x0, y0: l.y0, x: e.clientX, y: e.clientY, dx: tx, dy: ty, dt, speed: dist / Math.max(dt, 16) });
     }
     this.emit('pointerup', { x: e.clientX, y: e.clientY });

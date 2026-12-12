@@ -326,7 +326,7 @@ class AsadoMode extends BaseMode {
     this.me.act();
     if (this.host) this.apply(a, 'h');
     else {
-      this.send({ t: 'a', ...a });
+      this.send({ t: 'a', a: a.a, ing: a.k, slot: a.slot, tray: a.tray });
       if (a.a === 'tap') this.ring(a.slot, a.tray, false);
       this.sfx('pop', { pitch: 1.1 });
     }
@@ -529,7 +529,7 @@ class AsadoMode extends BaseMode {
   onMsg(d) {
     if (d.t === 'a' && this.host) {
       this.mate?.act();
-      this.apply(d, 'g');
+      this.apply({ a: d.a, k: d.ing, slot: d.slot, tray: d.tray }, 'g');
     } else if (d.t === 's' && !this.host) {
       this.applySnapshot(d);
     } else if (d.t === 'end' && !this.host) {
