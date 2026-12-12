@@ -1,0 +1,2 @@
+// Carga todos los minijuegos para que queden registrados.
+import './asado.js';
