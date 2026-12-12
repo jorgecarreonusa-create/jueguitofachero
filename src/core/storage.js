@@ -16,7 +16,7 @@ export const DEFAULT_LOOKS = {
 };
 export const DEFAULT_PETS = {
   jorge: { kind: 'yorki', color: '#d8b48c', accent: '#9c9ca6', name: 'Chuy', on: true },
-  nayo: { kind: 'poodle', color: '#fbfaf6', accent: '#efe8de', name: 'Odi', on: true },
+  nayo: { kind: 'poodle', color: '#fbfaf6', accent: '#efe8de', name: 'Odi', on: true, buddy: { kind: 'poodle_ondulado', color: '#f2e4d0', accent: '#e4cdaa', name: 'Teo', on: true } },
   otro: { kind: 'conejito', color: '#ffffff', accent: '#ffc6dc', name: 'Algodón', on: true },
 };
 

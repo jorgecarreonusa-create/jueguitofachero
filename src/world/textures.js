@@ -5,7 +5,7 @@ import { mulberry32 } from '../../shared/rng.js';
 import { hexToRgb } from '../core/util.js';
 
 const T = 16; // píxeles por tile
-const GRID = 8; // tiles por lado
+const GRID = 16; // tiles por lado
 const SIZE = T * GRID;
 
 function rgb(hex) {
@@ -196,6 +196,24 @@ const P = {
   flor_rosa: (t) => P.flor(t, '#ff9ec4'),
   flor_amarilla: (t) => P.flor(t, '#ffe27a', '#ffad5c'),
   flor_celeste: (t) => P.flor(t, '#9fd4ff'),
+  rosa_roja(t) {
+    t.clear();
+    const G = rgb('#5fbf7f'), G2 = rgb('#8fdca0');
+    for (let y = 7; y < T; y++) t.set(7, y, G);
+    for (const [x, y] of [[5, 10], [6, 10], [6, 11], [8, 12], [9, 12], [9, 11], [10, 11]]) t.set(x, y, G2);
+    const C = { R: rgb('#e0314f'), D: rgb('#a8182f'), L: rgb('#ff6b81') };
+    const shape = ['..RRRR..', '.RRLRRR.', 'RRDDRRLR', 'RDRRDRRR', 'RRDDRDRR', '.RRRRRR.', '..RRRR..'];
+    shape.forEach((row, j) => [...row].forEach((c, i) => c !== '.' && t.set(4 + i, 1 + j, C[c])));
+  },
+  tulipan_rosa(t) {
+    t.clear();
+    const G = rgb('#5fbf7f'), G2 = rgb('#7fd49a');
+    for (let y = 7; y < T; y++) t.set(7, y, G);
+    for (const [x, y] of [[6, 14], [5, 13], [5, 12], [4, 11], [4, 10], [8, 14], [9, 13], [9, 12], [10, 11]]) t.set(x, y, G2);
+    const C = { P: rgb('#ff8fb8'), D: rgb('#e8689a'), L: rgb('#ffc2d8') };
+    const shape = ['L..P..D', 'LP.P.PD', 'LPPPPPD', 'LPPLPPD', 'LPPPPPD', '.PPPPD.', '..DPD..'];
+    shape.forEach((row, j) => [...row].forEach((c, i) => c !== '.' && t.set(4 + i, 1 + j, C[c])));
+  },
   florecita(t) {
     t.clear();
     const spots = [[3, 11], [11, 12], [7, 9], [5, 14], [12, 8]];

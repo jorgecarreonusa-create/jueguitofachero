@@ -4,7 +4,7 @@ import { MB, disposeObject } from '../world/models.js';
 import { blobShadow } from './avatar.js';
 import { damp, dampAngle } from '../core/util.js';
 
-export const PET_KINDS = { poodle: 'Poodle', yorki: 'Yorki', perrito: 'Perrito', gatito: 'Gatito', conejito: 'Conejito', pollito: 'Pollito' };
+export const PET_KINDS = { poodle: 'Poodle', poodle_ondulado: 'Poodle ondulado', yorki: 'Yorki', perrito: 'Perrito', gatito: 'Gatito', conejito: 'Conejito', pollito: 'Pollito' };
 
 // Bolitas repartidas sobre un elipsoide (pelo rizado).
 function curls(m, cx, cy, cz, rx, ry, rz, n, r, cols, skip = null) {
@@ -41,6 +41,25 @@ export function buildPet(kind, color, accent) {
       curls(m, 0, 0.4, -0.33, 0.07, 0.07, 0.07, 6, 0.045, cols);
       for (const [x, z] of [[-0.1, 0.08], [0.1, 0.08], [-0.1, -0.18], [0.1, -0.18]]) m.sphere(0.075, color, x, 0.11, z, { seg: 8, segY: 6 });
       m.torus(0.12, 0.018, '#ff7fa8', 0, 0.35, 0.13, { rx: Math.PI / 2 - 0.3, segT: 14 });
+      break;
+    }
+    case 'poodle_ondulado': {
+      // como su mamá, pero con el pelito más lisito y ondulado
+      const cols = [color, accent];
+      m.sphere(0.17, color, 0, 0.25, -0.04, { sz: 1.3 });
+      curls(m, 0, 0.25, -0.04, 0.16, 0.14, 0.2, 12, 0.1, cols);
+      m.sphere(0.15, color, 0, 0.47, 0.15);
+      m.sphere(0.13, accent, 0.03, 0.6, 0.12, { sx: 1.25, sy: 0.55, rz: -0.3 });
+      m.sphere(0.08, color, -0.07, 0.62, 0.09, { sx: 1.1, sy: 0.6, rz: 0.4 });
+      m.sphere(0.075, color, 0, 0.42, 0.29, { sz: 1.15, sy: 0.85 });
+      m.sphere(0.03, '#2b2230', 0, 0.44, 0.37);
+      m.sphere(0.032, eye, -0.065, 0.5, 0.28, { sy: 1.3 });
+      m.sphere(0.032, eye, 0.065, 0.5, 0.28, { sy: 1.3 });
+      for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) m.sphere(0.058, k % 2 ? accent : color, sx * (0.165 + Math.sin(k * 1.7) * 0.018), 0.47 - k * 0.075, 0.11 - k * 0.012, { sy: 1.3, seg: 8, segY: 6 });
+      m.sphere(0.08, color, 0, 0.41, -0.33, { sy: 1.35, rx: 0.5 });
+      for (const [x, z] of [[-0.1, 0.08], [0.1, 0.08], [-0.1, -0.18], [0.1, -0.18]]) m.sphere(0.072, color, x, 0.11, z, { seg: 8, segY: 6 });
+      m.torus(0.12, 0.018, '#7fb8ff', 0, 0.35, 0.13, { rx: Math.PI / 2 - 0.3, segT: 14 });
+      m.sphere(0.03, '#ffe27a', 0, 0.3, 0.24, { seg: 8, segY: 6 });
       break;
     }
     case 'yorki': {
@@ -147,6 +166,7 @@ export class Pet {
   }
 
   setConfig(cfg) {
+    this.setBuddy(cfg.buddy);
     const key = `${cfg.kind}|${cfg.color}|${cfg.accent}`;
     if (key === this.key) {
       this.root.visible = cfg.on !== false;
@@ -163,12 +183,42 @@ export class Pet {
     this.shadow.visible = this.root.visible;
   }
 
+  // compañerito: una segunda mascota que sigue a esta (Teo sigue a su mamá Odi)
+  setBuddy(b) {
+    const want = !!(b && b.kind && PET_KINDS[b.kind]);
+    this.buddyOn = want && b.on !== false;
+    if (!want) {
+      if (this.buddy) {
+        this.buddy.dispose();
+        this.buddy = null;
+      }
+      return;
+    }
+    const cfg = { kind: b.kind, color: b.color, accent: b.accent, on: this.buddyOn };
+    if (!this.buddy) {
+      this.buddy = new Pet(cfg, this.scene);
+      this.buddy.root.scale.setScalar(0.88);
+      this.buddy.shadow.scale.setScalar(0.88);
+    } else this.buddy.setConfig(cfg);
+  }
+
+  hide() {
+    this.root.visible = false;
+    this.shadow.visible = false;
+    this.buddy?.hide();
+  }
+
   // owner: {pos, yaw}; world: para el suelo; lookAt: punto a mirar (pista)
   update(dt, owner, world, lookAt = null) {
     this.t += dt;
     if (!this.root.visible) {
       this.shadow.visible = false;
+      this.buddy?.hide();
       return;
+    }
+    if (this.buddy) {
+      this.buddy.root.visible = this.buddyOn;
+      this.buddy.update(dt, { pos: this.pos, yaw: this.yaw }, world);
     }
     this.shadow.visible = true;
     const back = 1.1;
@@ -207,6 +257,8 @@ export class Pet {
   }
 
   dispose() {
+    this.buddy?.dispose();
+    this.buddy = null;
     this.scene.remove(this.root);
     this.scene.remove(this.shadow);
     disposeObject(this.root);

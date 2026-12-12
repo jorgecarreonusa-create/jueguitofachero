@@ -1,31 +1,52 @@
 // Días especiales de la isla: el cumpleaños de Nayo (30 de diciembre), el de
-// Sheggy (19 de abril) y el 15 de julio. Ese día la plaza se llena de globos,
+// Sheggy (19 de abril), el 15 de julio (aniversario de novios), el 16 de mayo
+// (su primer beso), cada mesiversario (los días 15) y cada 100 días de novios. Ese día la plaza se llena de globos,
 // hay pastel con velitas (o farolitos de corazón), una notita en el buzón y un
 // regalito. Para probar otra fecha: agrega ?dia=MM-DD a la dirección.
 import * as THREE from 'three';
 import { MB, heartPath, disposeObject } from '../world/models.js';
 import { PLAZA } from '../../shared/constants.js';
+import { ID } from '../../shared/blocks.js';
+import { today, daysSince, monthsSince, NOVIOS, FIRST_KISS } from './love.js';
 
 export const SPECIAL_DAYS = [
   { m: 7, d: 15, key: 'nuestro_dia', kind: 'love', colors: ['#ff9ec4', '#ffd0dc', '#ffe27a', '#ffffff'] },
   { m: 12, d: 30, key: 'cumple_nayo', kind: 'bday', who: 'nayo', fallback: 'Nayo', colors: ['#ff9ec4', '#26345e', '#25232b', '#ffffff', '#ffb3c7'] },
   { m: 4, d: 19, key: 'cumple_sheggy', kind: 'bday', who: 'jorge', fallback: 'Sheggy', colors: ['#e0414f', '#25232b', '#ffffff', '#9fd0ff', '#ffe27a'] },
+  { m: 5, d: 16, key: 'primer_beso', kind: 'love', colors: ['#ff6f91', '#ffd0dc', '#e0314f', '#ffffff'] },
 ];
-
-function today() {
-  const q = new URLSearchParams(location.search).get('dia');
-  const now = new Date();
-  if (q && /^\d{1,2}-\d{1,2}$/.test(q)) {
-    const [m, d] = q.split('-').map(Number);
-    return { m, d, y: now.getFullYear() };
-  }
-  return { m: now.getMonth() + 1, d: now.getDate(), y: now.getFullYear() };
-}
+const LOVE_COLORS = ['#ff9ec4', '#e0314f', '#ffd0dc', '#ffffff', '#ff8fb8'];
 
 export function specialToday() {
   const t = today();
   const s = SPECIAL_DAYS.find((x) => x.m === t.m && x.d === t.d);
-  return s ? { ...s, year: t.y } : null;
+  if (s) {
+    if ((s.key === 'nuestro_dia' && t.y < NOVIOS.y) || (s.key === 'primer_beso' && t.y <= FIRST_KISS.y)) return null;
+    return { ...s, year: t.y, yrs: t.y - (s.key === 'primer_beso' ? FIRST_KISS.y : NOVIOS.y) };
+  }
+  const dn = daysSince(NOVIOS, t);
+  // mesiversario: cada 15 de mes
+  if (t.d === NOVIOS.d && dn > 0) return { key: 'mesiversario', kind: 'love', mes: monthsSince(NOVIOS, t), colors: LOVE_COLORS, year: `${t.y}-${t.m}` };
+  // cada 100 días de novios
+  if (dn > 0 && dn % 100 === 0) return { key: 'cien_dias', kind: 'love', days: dn, colors: LOVE_COLORS, year: `${t.y}-${t.m}-${t.d}` };
+  return null;
+}
+
+// textos de cada día especial
+function loveTexts(d, found) {
+  const hint = 'Dicen que hoy algo brilla detrás de la cascada…';
+  switch (d.key) {
+    case 'nuestro_dia':
+      return d.yrs > 0
+        ? { title: `💛 ¡Feliz aniversario! ${d.yrs} año${d.yrs > 1 ? 's' : ''} de novios`, sub: found ? 'Hoy el corazón de la cascada brilla más que nunca' : hint, note: `Feliz aniversario 💛 Hoy cumplen ${d.yrs} año${d.yrs > 1 ? 's' : ''} de novios (desde el ${NOVIOS.label}). Que se sigan enamorando como el primer día.` }
+        : { title: '💛 Feliz 15 de julio', sub: found ? 'Hoy el corazón de la cascada brilla más que nunca' : hint, note: 'Feliz 15 de julio 💛 Hoy la isla brilla un poquito más por ustedes dos.' };
+    case 'primer_beso':
+      return { title: `💋 Hoy hace ${d.yrs} año${d.yrs > 1 ? 's' : ''} de su primer beso`, sub: found ? 'Vayan a sentarse juntos en la tablita del corazón 🤎' : hint, note: `Un día como hoy, el ${FIRST_KISS.label}, se dieron su primer beso 💋 ¡Feliz aniversario de ese momento tan bonito!` };
+    case 'mesiversario':
+      return { title: `💗 ¡Feliz mesiversario! ${d.mes} mes${d.mes > 1 ? 'es' : ''} de novios`, sub: 'Enamorándose cada día como el primero', note: `¡Feliz mesiversario! 💗 Hoy cumplen ${d.mes} mes${d.mes > 1 ? 'es' : ''} de novios. Que nunca se les acaben los detalles.` };
+    default:
+      return { title: `💯 ¡${d.days} días de novios!`, sub: 'Y todos los que faltan 💗', note: `¡${d.days} días de novios! 💯💗 La isla lo festeja con ustedes.` };
+  }
 }
 
 const CAKE = { x: PLAZA.x + 2.5, z: PLAZA.z + 2.5 };
@@ -157,8 +178,8 @@ export class Celebrations {
     if (d.kind === 'bday') {
       g.ui.banner(`🎂 ¡Feliz cumpleaños, ${name}!`, 3600, mine ? 'Hoy toda la isla está de fiesta por ti 🎈' : `Hoy cumple ${name}: ¡déjale una notita en el buzón! 💌`);
     } else {
-      const found = g.profile.seen?.heart;
-      g.ui.banner('💛 Feliz 15 de julio', 3600, found ? 'Hoy el corazón de la cascada brilla más que nunca' : 'Dicen que hoy algo brilla detrás de la cascada…');
+      const tx = loveTexts(d, g.profile.seen?.heart);
+      g.ui.banner(tx.title, 3600, tx.sub);
     }
     g.audio.sfx('fanfare');
     isl.particles.confetti(isl.ctrl.pos.x, isl.ctrl.pos.y + 2, isl.ctrl.pos.z, 50);
@@ -173,10 +194,22 @@ export class Celebrations {
         g.session.sendOp({ t: 'unlock', item: 'hat:fiesta' });
         g.addStars(mine ? 40 : 20, 'cumple');
         setTimeout(() => g.ui.toast(mine ? '🎁 Regalo de cumpleaños: gorrito de fiesta y 40 estrellitas' : '🎁 Por la fiesta: gorrito de fiesta y 20 estrellitas', 'yellow', 4200), 3800);
-      } else {
+      } else if (d.key === 'nuestro_dia') {
         g.session.sendOp({ t: 'unlock', item: 'glasses:corazon' });
         g.addStars(30, 'nuestro_dia');
         setTimeout(() => g.ui.toast('🎁 Regalo: lentes de corazón y 30 estrellitas', 'yellow', 4200), 3800);
+      } else if (d.key === 'primer_beso') {
+        g.session.sendOp({ t: 'unlock', item: 'r:cena' });
+        g.addStars(30, 'primer_beso');
+        setTimeout(() => g.ui.toast('🎁 Regalo: receta de cena romántica y 30 estrellitas', 'yellow', 4200), 3800);
+      } else if (d.key === 'mesiversario') {
+        isl.gain(ID.ramo_rosas, 1);
+        g.addStars(15, 'mesiversario');
+        setTimeout(() => g.ui.toast('🎁 Regalo: un ramo de rosas rojas y 15 estrellitas', 'yellow', 4200), 3800);
+      } else {
+        isl.gain(ID.chocolates, 1);
+        g.addStars(25, 'cien_dias');
+        setTimeout(() => g.ui.toast('🎁 Regalo: una caja de chocolates y 25 estrellitas', 'yellow', 4200), 3800);
       }
     }
     // notita de la isla en el buzón (la deja el anfitrión una sola vez)
@@ -185,7 +218,7 @@ export class Celebrations {
         ? (d.who === 'nayo'
           ? `¡Feliz cumpleaños, ${name}! 🎂 Toda la isla se vistió de fiesta para ti. Que hoy te llenen de abrazos, pastel y mucho amor. 💖`
           : `¡Feliz cumpleaños, ${name}! 🎂 La isla preparó globos y pastel para celebrarte. ¡Que tengas un día increíble! ❤️`)
-        : 'Feliz 15 de julio 💛 Hoy la isla brilla un poquito más por ustedes dos.';
+        : loveTexts(d, false).note;
       g.session.sendOp({ t: 'note', id: `cel-${d.key}-${d.year}`, from: 'La isla 🏝️', by: 'isla', text, sys: true });
     }
   }

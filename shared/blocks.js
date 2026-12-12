@@ -57,11 +57,14 @@ def(36, 'piedra_musgo', 'Piedra con musgo', { tiles: ['piedra_musgo'], color: '#
 def(37, 'hojas_lavanda', 'Hojas lavanda', { color: '#d4c2ff', cat: 'natural' });
 def(38, 'vidrio_rosa', 'Vidrio rosa', { pass: 'trans', color: '#ffd6e6' });
 def(39, 'nieve', 'Nieve dulce', { color: '#f4fbff', cat: 'natural' });
+// las flores favoritas de Nayo
+def(40, 'rosa_roja', 'Rosa roja', { pass: 'cross', color: '#e0314f', cat: 'natural' });
+def(41, 'tulipan_rosa', 'Tulipán rosa', { pass: 'cross', color: '#ff8fb8', cat: 'natural' });
 
 // Muebles y decoraciones (se dibujan como modelos 3D).
 const M = (id, key, name, opts = {}) => def(id, key, name, { pass: 'model', solid: opts.solid ?? false, cat: 'mueble', ...opts });
 M(64, 'banca', 'Banca', { color: '#f2c6a0', seat: 2, solid: false });
-M(65, 'mesa', 'Mesa', { color: '#e8c39e', solid: true });
+M(65, 'mesa', 'Mesa', { color: '#e8c39e', solid: true, table: 0.785 });
 M(66, 'silla', 'Silla', { color: '#ffd0dc', seat: 1 });
 M(67, 'sombrilla', 'Sombrilla', { color: '#ff9fbf' });
 M(68, 'columpio', 'Columpio', { color: '#bfe4ff', seat: 1, swing: true });
@@ -80,6 +83,17 @@ M(80, 'peluche', 'Peluche nube', { color: '#ffffff' });
 M(81, 'cama', 'Cama doble', { color: '#ffd6e0', seat: 2, solid: false });
 M(82, 'reloj', 'Reloj de sol', { color: '#f7e3b0', solid: true });
 M(83, 'fuente', 'Fuentecita', { color: '#c9ecff', solid: true });
+// antojos y detalles (se pueden poner sobre una mesa)
+M(84, 'fettuccine', 'Fettuccine Alfredo', { color: '#fbe7b0', food: true });
+M(85, 'helado', 'Helado de galleta con crema', { color: '#f4f1ea', food: true });
+M(86, 'brownies', 'Brownies', { color: '#6b4430', food: true });
+M(87, 'chocolates', 'Caja de chocolates', { color: '#e0566f', food: true });
+M(88, 'rollitos', 'Rollitos de fuego con queso crema', { color: '#d6342f', food: true });
+M(89, 'cena', 'Mesa de cena romántica', { color: '#ffffff', solid: true, table: 0.8 });
+M(90, 'mural_manitos', 'Letrero Manitos de Amor', { color: '#2a6fe0', solid: true, logo: true });
+M(91, 'ramo_rosas', 'Ramo de rosas rojas', { color: '#e0314f', food: true });
+M(92, 'ramo_tulipanes', 'Ramo de tulipanes rosas', { color: '#ff8fb8', food: true });
+M(93, 'frasco', 'Frasco de notitas', { color: '#e6f6ff', food: true });
 
 export const BLOCKS = B;
 export const BLOCK_BY_KEY = Object.fromEntries(B.filter(Boolean).map((b) => [b.key, b]));

@@ -237,11 +237,12 @@ export function generateIsland(seed) {
   }
 
   // Camino de florecitas (pista discreta)
-  for (const p of flowerPathPoints()) {
+  // rosas rojas y tulipanes rosas (las flores favoritas de Nayo) entre las florecitas
+  flowerPathPoints().forEach((p, k) => {
     const top = tops[p.z * X + p.x];
-    if (top < 0) continue;
-    if (get(p.x, top, p.z) === ID.pasto) set(p.x, top + 1, p.z, ID.florecita);
-  }
+    if (top < 0) return;
+    if (get(p.x, top, p.z) === ID.pasto) set(p.x, top + 1, p.z, [ID.rosa_roja, ID.florecita, ID.tulipan_rosa][k % 3]);
+  });
 
   // Farolitos en la plaza
   for (const [x, z] of [[27, 34], [37, 34], [32, 29], [32, 39]]) set(x, GROUND + 1, z, ID.farol);
@@ -296,8 +297,8 @@ export function stampHeart(blocks, meta) {
     }
   }
   // Florecitas a los lados del corazón
-  blocks[idx(HEART.x - 3, HEART.y, HEART.z + 1)] = ID.florecita;
-  blocks[idx(HEART.x + 3, HEART.y, HEART.z + 1)] = ID.florecita;
+  blocks[idx(HEART.x - 3, HEART.y, HEART.z + 1)] = ID.rosa_roja;
+  blocks[idx(HEART.x + 3, HEART.y, HEART.z + 1)] = ID.tulipan_rosa;
   blocks[idx(HEART.x - 3, HEART.y, HEART.z - 1)] = ID.flor_rosa;
   blocks[idx(HEART.x + 3, HEART.y, HEART.z + 3)] = ID.hongo;
 }

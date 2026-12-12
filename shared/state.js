@@ -21,6 +21,8 @@ export function newWorldData() {
     records: {},
     quests: { day: '', dbase: {}, dclaimed: {}, week: '', wbase: {}, wclaimed: {} },
     notes: [],
+    jar: [],
+    gifts: [],
     signs: {},
     streak: { count: 0, last: '', best: 0 },
     days: {},
@@ -274,6 +276,56 @@ export function applyOp(w, op, ts = Date.now()) {
       const i = d.notes.findIndex((x) => x.id === op.id);
       if (i < 0) return false;
       d.notes.splice(i, 1);
+      changed = true;
+      break;
+    }
+    // frasco de notitas: se llenan muchas y sale una al día para la pareja
+    case 'jarAdd': {
+      const text = STR(op.text, 280).trim();
+      const id = STR(op.id, 32);
+      if (!text || !id || d.jar.some((n) => n.id === id) || d.notes.some((n) => n.id === 'f-' + id)) return false;
+      d.jar.push({ id, from: STR(op.from, 24), by: STR(op.by, 40), text, ts });
+      while (d.jar.length > 300) d.jar.shift();
+      addStat(d, 'jar');
+      changed = true;
+      break;
+    }
+    case 'jarDel': {
+      const i = d.jar.findIndex((x) => x.id === op.id);
+      if (i < 0) return false;
+      d.jar.splice(i, 1);
+      changed = true;
+      break;
+    }
+    case 'jarTake': {
+      const who = STR(op.who, 40);
+      const i = d.jar.findIndex((x) => x.id === op.id);
+      if (i < 0 || !who || d.jar[i].by === who) return false;
+      const n = d.jar.splice(i, 1)[0];
+      d.notes.push({ id: 'f-' + n.id, from: n.from, by: n.by, text: n.text, ts, read: { [who]: ts }, jar: true });
+      while (d.notes.length > 40) d.notes.shift();
+      changed = true;
+      break;
+    }
+    // regalos: un objeto del inventario envuelto, con mensajito
+    case 'gift': {
+      const id = STR(op.id, 32);
+      const item = op.item | 0, n = op.n | 0;
+      if (!id || d.gifts.some((x) => x.id === id) || d.notes.some((x) => x.id === 'g-' + id)) return false;
+      if (!BLOCKS[item] || item <= 0 || n < 1 || n > 99) return false;
+      d.gifts.push({ id, from: STR(op.from, 24), by: STR(op.by, 40), item, n, text: STR(op.text, 200).trim(), ts });
+      while (d.gifts.length > 30) d.gifts.shift();
+      addStat(d, 'gifts');
+      changed = true;
+      break;
+    }
+    case 'giftOpen': {
+      const who = STR(op.who, 40);
+      const i = d.gifts.findIndex((x) => x.id === op.id);
+      if (i < 0 || !who || d.gifts[i].by === who) return false;
+      const gf = d.gifts.splice(i, 1)[0];
+      d.notes.push({ id: 'g-' + gf.id, from: gf.from, by: gf.by, text: '🎁 ' + (gf.text || 'Te dejé un regalito'), ts, read: { [who]: ts }, gift: gf.item, n: gf.n });
+      while (d.notes.length > 40) d.notes.shift();
       changed = true;
       break;
     }

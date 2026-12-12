@@ -24,6 +24,8 @@ import { capturePhoto, showPhoto } from './photo.js';
 import { IslandEvents } from './events.js';
 import { Invites } from './invites.js';
 import { Tutorial } from './tutorial.js';
+import { dayKey } from '../../shared/rng.js';
+import { FIRST_KISS } from './love.js';
 
 const REACH = 6.2;
 const tmpV = new THREE.Vector3();
@@ -183,8 +185,11 @@ export class Island {
     const d = this.data;
     const name = g.profile.name;
     g.ui.toast(g.session.isOnline ? `¡Bienvenid@ a su isla, ${name}! 💞` : `¡Hola, ${name}! Tu isla te esperaba ☁️`, 'pink', 3000);
-    const unread = this.unreadNotes();
-    if (unread) setTimeout(() => g.ui.toast(`💌 Tienes ${unread} notita${unread > 1 ? 's' : ''} nueva${unread > 1 ? 's' : ''} en el buzón`, 'pink', 4000), 1800);
+    const gifts = (d.gifts || []).filter((x) => x.by !== g.profile.clientId).length;
+    const unread = this.unreadNotes() - gifts;
+    if (gifts) setTimeout(() => g.ui.toast(`🎁 ¡Tienes ${gifts > 1 ? gifts + ' regalos' : 'un regalo'} en el buzón!`, 'pink', 4200), 1800);
+    else if (unread) setTimeout(() => g.ui.toast(`💌 Tienes ${unread} notita${unread > 1 ? 's' : ''} nueva${unread > 1 ? 's' : ''} en el buzón`, 'pink', 4000), 1800);
+    setTimeout(() => this.started && this.checkJar(), 6500);
     if (!g.profile.tutorial.done) this.tutorial = new Tutorial(this);
     g.checkProgress();
     if (d.streak.count >= 3 && !d.album['pa:racha']) g.album('pa:racha');
@@ -447,7 +452,64 @@ export class Island {
 
   unreadNotes() {
     const me = this.game.profile.clientId;
-    return this.data.notes.filter((n) => n.by !== me && !n.read?.[me]).length;
+    return this.data.notes.filter((n) => n.by !== me && !n.read?.[me]).length + (this.data.gifts || []).filter((x) => x.by !== me).length;
+  }
+
+  // Una notita del frasco al día (la escribió la pareja).
+  checkJar() {
+    const g = this.game, p = g.profile, d = this.data;
+    if (!this.started || this.away || this.cine || g.mode || g.ui.modals.length || this.tutorial) return;
+    const today = dayKey();
+    if (p.seen?.jarDay === today) return;
+    const n = (d.jar || []).find((x) => x.by !== p.clientId);
+    if (!n) return;
+    p.seen = p.seen || {};
+    p.seen.jarDay = today;
+    g.saveProfile();
+    g.session.sendOp({ t: 'jarTake', id: n.id, who: p.clientId });
+    g.audio.sfx('fanfare');
+    this.particles.sparkle(this.ctrl.pos.x, this.ctrl.pos.y + 1.8, this.ctrl.pos.z, 14, '#ffb3c7', 1);
+    g.ui.modal({
+      title: '🫙 Una notita del frasco',
+      narrow: true,
+      render: (body, t, api) => {
+        body.append(
+          h('div', { class: 'note', style: { borderLeftColor: '#ff7fa8', background: '#fff3f8' } },
+            h('div', { class: 'who' }, `De ${n.from || 'tu pareja'} 💗`),
+            h('div', { class: 'txt', style: { fontSize: '19px' } }, n.text)
+          ),
+          h('button', { class: 'btn pink wide', style: { marginTop: '12px' }, onclick: () => api.close() }, '💗 Gracias')
+        );
+      },
+    });
+  }
+
+  // Abrir un regalo de la pareja.
+  openGift(gf, done) {
+    const g = this.game, p = g.profile;
+    if (!(this.data.gifts || []).some((x) => x.id === gf.id)) return;
+    g.session.sendOp({ t: 'giftOpen', id: gf.id, who: p.clientId });
+    this.gain(gf.item, gf.n);
+    g.saveProfile();
+    g.audio.sfx('fanfare');
+    this.particles.confetti(this.ctrl.pos.x, this.ctrl.pos.y + 1.6, this.ctrl.pos.z, 40);
+    const name = BLOCKS[gf.item]?.name || 'Regalo';
+    g.ui.modal({
+      title: '🎁 ¡Un regalo para ti!',
+      narrow: true,
+      render: (body, t, api) => {
+        body.append(
+          h('div', { class: 'center' },
+            h('img', { src: this.iconFor(gf.item), style: { width: '96px', height: '96px' } }),
+            h('div', { style: { fontSize: '20px', fontWeight: '800', marginTop: '6px' } }, `${gf.n > 1 ? gf.n + ' × ' : ''}${name}`),
+            h('div', { class: 'muted', style: { fontSize: '14px' } }, `De ${gf.from || 'tu pareja'} · ya está en tu inventario`)
+          ),
+          gf.text ? h('div', { class: 'note', style: { marginTop: '10px', borderLeftColor: '#ff7fa8', background: '#fff3f8' } }, h('div', { class: 'txt' }, gf.text)) : null,
+          h('button', { class: 'btn pink wide', style: { marginTop: '12px' }, onclick: () => api.close() }, '💗 ¡Me encanta!')
+        );
+      },
+      onClose: done,
+    });
   }
 
   // ---------- paneles ----------
@@ -607,6 +669,10 @@ export class Island {
       return false;
     }
     const y = HEART_SEAT.top - 0.25;
+    if (!this.kissToast) {
+      this.kissToast = true;
+      setTimeout(() => this.sitting?.heart && g.ui.toast(`💋 Aquí fue su primer beso · ${FIRST_KISS.label}`, 'pink', 4200), 1400);
+    }
     this.sitting = { heart: true, side: Math.sign(best), x: HEART_SEAT.x + best, z: HEART_SEAT.z, y, yaw: 0, it: { y: HEART_POS.y - 1.64 }, swing: false, together: false, kiss: 0, kissUntil: 0 };
     this.ctrl.vel.set(0, 0, 0);
     this.ctrl.pos.set(this.sitting.x, y, this.sitting.z);
@@ -1035,7 +1101,7 @@ export class Island {
     for (let i = 0; i < v.blocks.length; i++) {
       const id = v.blocks[i];
       if (id === ID.brote) brotes.push(i);
-      else if (id === ID.flor_rosa || id === ID.flor_amarilla || id === ID.flor_celeste || id === ID.florecita) flowers++;
+      else if (id === ID.flor_rosa || id === ID.flor_amarilla || id === ID.flor_celeste || id === ID.florecita || id === ID.rosa_roja || id === ID.tulipan_rosa) flowers++;
     }
     for (const i of brotes) {
       if (Math.random() > 0.35) continue;
@@ -1048,7 +1114,7 @@ export class Island {
         const y = v.height[z * v.X + x];
         if (y < 5 || v.get(x, y, z) !== ID.pasto || v.get(x, y + 1, z) !== 0 || isProtected(x, y + 1, z)) continue;
         if (Math.random() < 0.6) {
-          const f = [ID.flor_rosa, ID.flor_amarilla, ID.flor_celeste, ID.florecita, ID.pasto_alto][Math.floor(Math.random() * 5)];
+          const f = [ID.flor_rosa, ID.flor_amarilla, ID.flor_celeste, ID.florecita, ID.pasto_alto, ID.rosa_roja, ID.tulipan_rosa][Math.floor(Math.random() * 7)];
           g.session.sendOp({ t: 'b', x, y: y + 1, z, id: f, nostat: true });
         }
       }
@@ -1365,6 +1431,7 @@ export class Island {
     if (T.prog <= 0) {
       T.prog = 5;
       g.checkProgress();
+      this.checkJar();
     }
     T.host -= dt;
     if (T.host <= 0) {

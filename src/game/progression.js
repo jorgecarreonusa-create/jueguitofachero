@@ -60,6 +60,19 @@ export const RECIPES = [
   R('fuente', ID.fuente, 1, [[ID.piedra_lisa, 4], [ID.vidrio, 1]], 'r:fuente'),
   R('caramelo', ID.caramelo, 2, [[ID.miel, 1], [ID.flor_rosa, 1]], 'r:caramelo'),
   R('replica_corazon', ID.replica_corazon, 1, [[ID.tablones, 3]], 'r:replica_corazon'),
+  // flores y antojos de Nayo
+  R('rosa_roja', ID.rosa_roja, 1, [[ID.flor_rosa, 2]]),
+  R('tulipan_rosa', ID.tulipan_rosa, 1, [[ID.flor_rosa, 1], [ID.hojas, 1]]),
+  R('ramo_rosas', ID.ramo_rosas, 1, [[ID.rosa_roja, 3]]),
+  R('ramo_tulipanes', ID.ramo_tulipanes, 1, [[ID.tulipan_rosa, 3]]),
+  R('fettuccine', ID.fettuccine, 1, [[ID.nube, 1], [ID.flor_amarilla, 1]]),
+  R('helado', ID.helado, 1, [[ID.nube, 1], [ID.tierra, 1]]),
+  R('brownies', ID.brownies, 1, [[ID.tierra, 2], [ID.flor_amarilla, 1]]),
+  R('chocolates', ID.chocolates, 1, [[ID.tierra, 1], [ID.flor_rosa, 1], [ID.tablones, 1]]),
+  R('rollitos', ID.rollitos, 1, [[ID.arena, 1], [ID.flor_rosa, 1], [ID.nube, 1]]),
+  R('frasco', ID.frasco, 1, [[ID.vidrio, 2], [ID.algodon_rosa, 1]]),
+  R('mural_manitos', ID.mural_manitos, 1, [[ID.tablones, 3], [ID.ladrillo_celeste, 1], [ID.flor_amarilla, 1]]),
+  R('cena', ID.cena, 1, [[ID.mesa, 1], [ID.lampara, 1], [ID.rosa_roja, 1]], 'r:cena'),
 ];
 
 // ---------- Catálogo de la tienda ----------
@@ -67,6 +80,7 @@ export const RECIPES = [
 const I = (key, type, name, cost, level = 1, extra = {}) => ({ key, type, name, cost, level, ...extra });
 export const SHOP = [
   I('r:sombrilla', 'recipe', 'Receta: Sombrilla', 25),
+  I('r:cena', 'recipe', 'Receta: Cena romántica', 60, 2),
   I('r:columpio', 'recipe', 'Receta: Columpio', 45),
   I('r:farol', 'recipe', 'Receta: Farol', 30),
   I('r:cama_mascota', 'recipe', 'Receta: Camita de mascota', 25),
@@ -148,7 +162,7 @@ export const SHOP = [
   I('emote:dormir', 'emote', 'Emote: Siestita', 20, 2),
   I('emote:celebrar', 'emote', 'Emote: ¡Celebrar!', 30, 2),
 ];
-export const FREE = new Set(['top:blusa', 'top:manitos', 'bottom:jeans', 'feet:tenis', 'hat:gorra', 'hat:mono', 'pet:perrito', 'pet:poodle', 'pet:yorki', 'glasses:rectangulares', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
+export const FREE = new Set(['top:blusa', 'top:manitos', 'bottom:jeans', 'feet:tenis', 'hat:gorra', 'hat:mono', 'pet:perrito', 'pet:poodle', 'pet:poodle_ondulado', 'pet:yorki', 'glasses:rectangulares', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
 
 export const BASE_COLORS = ['#ffffff', '#ffb3c7', '#ff9ec4', '#9fd0ff', '#cdb8f5', '#a8ecd0', '#ffe27a', '#ffd99e', '#8b9ad6', '#3f5f9e', '#26345e', '#e0414f', '#f2a7a7', '#c9a27e', '#5a4668', '#3d2a24', '#25232b', '#5b7db1', '#34507e', '#9a98a6', '#d9c4a5'];
 export const SKIN_COLORS = ['#fff4ee', '#fff0e4', '#f6d6bd', '#ffe2cc', '#ffd9bf', '#f2c4a0', '#d9a37e', '#b87d58', '#8f5a3c', '#6b4129'];
@@ -275,6 +289,9 @@ export const ALBUM_SECTIONS = [
       { id: 'cel:nuestro_dia', name: 'Nuestro día', icon: '💛' },
       { id: 'cel:cumple_nayo', name: 'Cumpleaños de Nayo', icon: '🎂' },
       { id: 'cel:cumple_sheggy', name: 'Cumpleaños de Sheggy', icon: '🎂' },
+      { id: 'cel:primer_beso', name: 'Aniversario del primer beso', icon: '💋' },
+      { id: 'cel:mesiversario', name: 'Mesiversario', icon: '💗' },
+      { id: 'cel:cien_dias', name: '100 días más', icon: '💯' },
     ],
   },
 ];
