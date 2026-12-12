@@ -10,6 +10,8 @@ import {
 } from '../game/progression.js';
 import { HAIR_STYLES, HATS, GLASSES, BAGS, EARRINGS, PATTERNS } from '../player/avatar.js';
 import { PET_KINDS } from '../player/pet.js';
+import { MODES } from '../minigames/registry.js';
+import { STATIONS } from '../../shared/constants.js';
 
 const CAT_NAMES = { natural: 'Naturaleza', construccion: 'Construcción', deco: 'Luces', mueble: 'Muebles', especial: 'Especiales' };
 
@@ -30,14 +32,15 @@ export function menuPanel(island) {
     title: 'Menú',
     narrow: false,
     render: (body) => {
-      const grid = h('div', { class: 'menu-grid', style: { margin: '0 auto', gridTemplateColumns: 'repeat(3, 1fr)' } });
-      const b = (icon, label, fn, cls = '') => grid.appendChild(h('button', { class: `btn ${cls}`, style: { flexDirection: 'column', minHeight: '78px', fontSize: '15px' }, onclick: () => { m.close(); fn(); } }, h('span', { style: { fontSize: '26px' } }, icon), label));
+      const grid = h('div', { class: 'menu-grid', style: { margin: '0 auto', gridTemplateColumns: 'repeat(5, 1fr)' } });
+      const b = (icon, label, fn, cls = '') => grid.appendChild(h('button', { class: `btn ${cls}`, style: { flexDirection: 'column', minHeight: '74px', fontSize: '14px', padding: '8px 6px' }, onclick: () => { m.close(); fn(); } }, h('span', { style: { fontSize: '26px' } }, icon), label));
       b('🎒', 'Inventario y Taller', () => island.openPanel('inventario'), 'pink');
       b('🛍️', 'Tienda', () => island.openPanel('tienda'), 'yellow');
       b('📜', 'Misiones', () => island.openPanel('misiones'), 'sky');
       b('📖', 'Álbum', () => island.openPanel('album'), 'lav');
       b('🏆', 'Logros', () => island.openPanel('logros'), 'mint');
       b('👗', 'Personalizar', () => island.openPanel('personalizar'), 'pink');
+      b('🗺️', 'Guía de la isla', () => island.openPanel('guia'), 'mint');
       b('💞', 'Sala y pareja', () => island.showRoomCode(), 'sky');
       b('⚙️', 'Ajustes', () => settingsPanel(g));
       b('🏠', 'Salir al inicio', async () => {
@@ -49,6 +52,38 @@ export function menuPanel(island) {
       const mine = levelProgress(g.profile.xp);
       body.appendChild(h('p', { class: 'muted center', style: { marginTop: '12px' } },
         `Isla nivel ${lp.lv} · ${g.profile.name} nivel ${mine.lv} · Racha juntos: ${d.streak.count} día${d.streak.count === 1 ? '' : 's'} 🔥`));
+    },
+  });
+}
+
+// Guía: qué hay en la isla y un atajo para llegar a cada lugar.
+const GUIDE = [
+  { key: 'padel', icon: '🎾', name: 'Pádel', desc: 'Cancha con paredes de vidrio. 1 vs 1 o juntos contra bots.' },
+  { key: 'asado', icon: '🍖', name: 'Asado', desc: 'Pedidos mexicanos y hondureños: ¡que no se queme nada!' },
+  { key: 'escondidas', icon: '👀', name: 'Escondidas', desc: 'Disfrázate de mueble o busca con dron y cámaras.' },
+  { key: 'carrera', icon: '☁️', name: 'Carrera de nubes', desc: 'Saltos sobre nubes de algodón contra el reloj.' },
+  { key: 'portal', icon: '🧭', name: 'Expediciones', desc: 'Islas nuevas con cofres, cristales y una cumbre.' },
+  { key: 'campana', icon: '🔔', name: 'Noche de defensa', desc: 'De noche, toquen la campanita para que lleguen los Gruñones.' },
+  { key: 'lucero', icon: '✨', name: 'Lucero de la isla', desc: 'El corazón de la isla. Aquí se ve su nivel.' },
+  { key: 'buzon', icon: '💌', name: 'Buzón', desc: 'Déjense notas: el otro las ve al entrar.' },
+];
+
+export function guidePanel(island) {
+  const g = island.game;
+  const m = g.ui.modal({
+    title: '🗺️ Guía de la isla',
+    render: (body) => {
+      const list = h('div', { class: 'list' });
+      for (const it of GUIDE) {
+        const info = MODES[it.key === 'portal' ? 'expedicion' : it.key]?.info;
+        const rec = info?.recordText?.(g.world.data) || '';
+        list.appendChild(h('div', { class: 'row' },
+          h('div', { style: { fontSize: '28px', width: '40px', textAlign: 'center' } }, it.icon),
+          h('div', { class: 'grow' }, h('div', { class: 't1' }, it.name), h('div', { class: 't2' }, it.desc), rec ? h('div', { class: 't2', style: { color: 'var(--pink-d)' } }, rec) : null),
+          h('button', { class: 'btn tiny sky', onclick: () => { m.close(); island.travelTo(it.key); } }, '🚶 Llevarme')
+        ));
+      }
+      body.appendChild(list);
     },
   });
 }
