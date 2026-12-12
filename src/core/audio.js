@@ -264,6 +264,10 @@ export class Audio {
         this.noise(t, 0.04, { vol: 0.3 * v, freq: 4000, q: 0.8 });
         this.noise(t + 0.08, 0.05, { vol: 0.25 * v, freq: 3000, q: 0.8 });
         break;
+      case 'fanfare':
+        [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.tone(NOTE(72 + n), t + i * 0.11, i === 6 ? 0.7 : 0.18, { type: 'triangle', vol: 0.11 * v }));
+        [60, 64, 67].forEach((n) => this.tone(NOTE(n), t + 0.66, 0.8, { type: 'sine', vol: 0.06 * v, attack: 0.04 }));
+        break;
       case 'kiss':
         this.tone(520, t, 0.12, { type: 'sine', vol: 0.1 * v, slideTo: 1150 });
         [523, 659, 784].forEach((f, i) => this.tone(f, t + 0.16 + i * 0.1, 0.7, { type: 'sine', vol: 0.09 * v, attack: 0.06 }));

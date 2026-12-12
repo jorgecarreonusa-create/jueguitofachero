@@ -36,9 +36,9 @@ export class Screens {
       b.dataset.who = who;
       return b;
     };
-    const cards = h('div', { class: 'menu-row' }, card('jorge', 'Jorge', 'sky', '🎾'), card('nayo', 'Nayo', 'pink', '🐶'), card('otro', 'Otra persona', 'lav', '✨'));
+    const cards = h('div', { class: 'menu-row' }, card('jorge', 'Sheggy', 'sky', '🎾'), card('nayo', 'Nayo', 'pink', '🐩'), card('otro', 'Otra persona', 'lav', '✨'));
     const okBtn = h('button', { class: 'btn mint', disabled: true, onclick: () => {
-      const name = nameInput.value.trim().slice(0, 16) || (chosen === 'jorge' ? 'Jorge' : chosen === 'nayo' ? 'Nayo' : 'Jugador');
+      const name = nameInput.value.trim().slice(0, 16) || (chosen === 'jorge' ? 'Sheggy' : chosen === 'nayo' ? 'Nayo' : 'Jugador');
       g.createProfile(chosen || 'otro', name);
       goFullscreen();
       this.main();

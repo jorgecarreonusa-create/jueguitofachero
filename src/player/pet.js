@@ -4,12 +4,75 @@ import { MB, disposeObject } from '../world/models.js';
 import { blobShadow } from './avatar.js';
 import { damp, dampAngle } from '../core/util.js';
 
-export const PET_KINDS = { perrito: 'Perrito', gatito: 'Gatito', conejito: 'Conejito', pollito: 'Pollito' };
+export const PET_KINDS = { poodle: 'Poodle', yorki: 'Yorki', perrito: 'Perrito', gatito: 'Gatito', conejito: 'Conejito', pollito: 'Pollito' };
 
-function buildPet(kind, color, accent) {
+// Bolitas repartidas sobre un elipsoide (pelo rizado).
+function curls(m, cx, cy, cz, rx, ry, rz, n, r, cols, skip = null) {
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2;
+    const rad = Math.sqrt(1 - y * y);
+    const a = i * ga;
+    const px = Math.cos(a) * rad, pz = Math.sin(a) * rad;
+    if (skip && skip(px, y, pz)) continue;
+    m.sphere(r * (0.85 + ((i * 7) % 5) * 0.06), cols[i % cols.length], cx + px * rx, cy + y * ry, cz + pz * rz, { seg: 8, segY: 6 });
+  }
+}
+
+export function buildPet(kind, color, accent) {
   const m = new MB();
   const eye = '#3d2f47';
   switch (kind) {
+    case 'poodle': {
+      // poodle blanquito, colochito por todos lados
+      const cols = [color, accent, color];
+      m.sphere(0.17, color, 0, 0.25, -0.04, { sz: 1.3 });
+      curls(m, 0, 0.25, -0.04, 0.17, 0.15, 0.22, 22, 0.085, cols);
+      m.sphere(0.15, color, 0, 0.47, 0.15);
+      curls(m, 0, 0.5, 0.13, 0.15, 0.13, 0.13, 16, 0.07, cols, (x, y, z) => z > 0.45 && y < 0.55);
+      m.sphere(0.1, color, 0, 0.66, 0.11);
+      curls(m, 0, 0.66, 0.11, 0.08, 0.06, 0.08, 7, 0.05, cols);
+      m.sphere(0.075, color, 0, 0.42, 0.29, { sz: 1.15, sy: 0.85 });
+      m.sphere(0.03, '#2b2230', 0, 0.44, 0.37);
+      m.sphere(0.032, eye, -0.065, 0.5, 0.28, { sy: 1.3 });
+      m.sphere(0.032, eye, 0.065, 0.5, 0.28, { sy: 1.3 });
+      for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) m.sphere(0.065 - k * 0.004, k % 2 ? accent : color, sx * (0.17 + k * 0.01), 0.47 - k * 0.07, 0.12 - k * 0.01, { seg: 8, segY: 6 });
+      m.sphere(0.085, color, 0, 0.4, -0.33);
+      curls(m, 0, 0.4, -0.33, 0.07, 0.07, 0.07, 6, 0.045, cols);
+      for (const [x, z] of [[-0.1, 0.08], [0.1, 0.08], [-0.1, -0.18], [0.1, -0.18]]) m.sphere(0.075, color, x, 0.11, z, { seg: 8, segY: 6 });
+      m.torus(0.12, 0.018, '#ff7fa8', 0, 0.35, 0.13, { rx: Math.PI / 2 - 0.3, segT: 14 });
+      break;
+    }
+    case 'yorki': {
+      // yorki: cafecito clarito, lomo gris, pechito casi blanco y pelo largo que cae a los lados
+      const light = '#f3eee6';
+      const mid = new THREE.Color(color).lerp(new THREE.Color(accent), 0.5).getStyle();
+      m.sphere(0.16, color, 0, 0.2, -0.04, { sz: 1.35, sy: 0.8 });
+      m.sphere(0.15, accent, 0, 0.245, -0.06, { sz: 1.3, sy: 0.66 });
+      for (const sx of [-1, 1]) {
+        for (let k = 0; k < 4; k++) {
+          const z = 0.1 - k * 0.1;
+          m.sphere(0.07, k % 2 ? mid : accent, sx * 0.135, 0.17, z, { sy: 1.7, sx: 0.8, rz: sx * 0.15, seg: 8, segY: 6 });
+          m.sphere(0.055, color, sx * 0.14, 0.07, z + 0.02, { sy: 1.2, seg: 8, segY: 6 });
+        }
+      }
+      m.sphere(0.1, light, 0, 0.23, 0.14, { sy: 1.2, sz: 0.8 });
+      m.sphere(0.145, color, 0, 0.44, 0.17);
+      m.sphere(0.07, accent, 0, 0.56, 0.12, { sy: 0.8 });
+      m.sphere(0.085, light, 0, 0.385, 0.28, { sy: 1.0, sz: 0.85 });
+      for (const sx of [-1, 1]) m.sphere(0.05, color, sx * 0.05, 0.33, 0.27, { sy: 1.6, seg: 8, segY: 6 });
+      m.sphere(0.05, color, 0, 0.41, 0.3);
+      m.sphere(0.026, '#2b2230', 0, 0.42, 0.35);
+      m.sphere(0.03, eye, -0.06, 0.47, 0.29, { sy: 1.3 });
+      m.sphere(0.03, eye, 0.06, 0.47, 0.29, { sy: 1.3 });
+      m.cone(0.05, 0.14, color, -0.085, 0.59, 0.15, { rz: 0.28, seg: 5 });
+      m.cone(0.05, 0.14, color, 0.085, 0.59, 0.15, { rz: -0.28, seg: 5 });
+      m.cone(0.025, 0.08, '#e9b8a8', -0.082, 0.58, 0.175, { rz: 0.28, seg: 5 });
+      m.cone(0.025, 0.08, '#e9b8a8', 0.082, 0.58, 0.175, { rz: -0.28, seg: 5 });
+      m.cyl(0.025, 0.035, 0.14, accent, 0, 0.36, -0.27, { rx: -0.6 });
+      m.sphere(0.04, accent, 0, 0.42, -0.31);
+      break;
+    }
     case 'gatito':
       m.sphere(0.2, color, 0, 0.2, -0.05, { sz: 1.25 });
       m.sphere(0.2, color, 0, 0.42, 0.14);
@@ -61,7 +124,7 @@ function buildPet(kind, color, accent) {
       m.torus(0.13, 0.02, '#ff7fa8', 0, 0.32, 0.12, { rx: Math.PI / 2 - 0.3, segT: 14 });
       break;
   }
-  if (kind !== 'pollito') {
+  if (kind !== 'pollito' && kind !== 'poodle' && kind !== 'yorki') {
     for (const [x, z] of [[-0.1, 0.08], [0.1, 0.08], [-0.1, -0.18], [0.1, -0.18]]) m.sphere(0.06, color, x, 0.05, z);
   }
   return m.mesh();

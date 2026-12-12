@@ -254,9 +254,11 @@ export function applyOp(w, op, ts = Date.now()) {
     case 'note': {
       const text = STR(op.text, 280).trim();
       if (!text) return false;
-      d.notes.push({ id: STR(op.id, 16) || String(ts), from: STR(op.from, 24), by: STR(op.by, 40), text, ts, read: {} });
+      const nid = STR(op.id, 32) || String(ts);
+      if (d.notes.some((n) => n.id === nid)) return false; // ya estaba
+      d.notes.push({ id: nid, from: STR(op.from, 24), by: STR(op.by, 40), text, ts, read: {} });
       while (d.notes.length > 40) d.notes.shift();
-      addStat(d, 'notes');
+      if (!op.sys) addStat(d, 'notes');
       changed = true;
       break;
     }

@@ -8,7 +8,7 @@ import {
   RECIPES, SHOP, isUnlocked, levelFromXp, levelProgress, questsFor, questProgress, ACHIEVEMENTS, ALBUM_SECTIONS,
   BASE_COLORS, SKIN_COLORS, HAIR_COLORS, catalogItem,
 } from '../game/progression.js';
-import { HAIR_STYLES, HATS, GLASSES, BAGS } from '../player/avatar.js';
+import { HAIR_STYLES, HATS, GLASSES, BAGS, EARRINGS, PATTERNS } from '../player/avatar.js';
 import { PET_KINDS } from '../player/pet.js';
 
 const CAT_NAMES = { natural: 'Naturaleza', construccion: 'Construcción', deco: 'Luces', mueble: 'Muebles', especial: 'Especiales' };
@@ -300,10 +300,12 @@ export function customizePanel(island) {
           h('h3', { class: 'section-title' }, 'Peinado'), choiceRow(HAIR_STYLES, L.hairStyle, (k) => set('hairStyle', k)),
           h('h3', { class: 'section-title' }, 'Color de pelo'), swatches(HAIR_COLORS, L.hair, (c) => set('hair', c), d),
           h('h3', { class: 'section-title' }, 'Playera'), swatches(BASE_COLORS, L.shirt, (c) => set('shirt', c), d),
+          h('h3', { class: 'section-title' }, 'Estampado'), choiceRow(PATTERNS, L.pattern || '', (k) => set('pattern', k)),
           h('h3', { class: 'section-title' }, 'Pantalón'), swatches(BASE_COLORS, L.pants, (c) => set('pants', c), d),
           h('h3', { class: 'section-title' }, 'Zapatos'), swatches(BASE_COLORS, L.shoes, (c) => set('shoes', c), d),
           h('h3', { class: 'section-title' }, 'Sombrero'), choiceRow(HATS, L.hat || '', (k) => set('hat', k), (k) => !k || isUnlocked(d, 'hat:' + k)),
           h('h3', { class: 'section-title' }, 'Lentes'), choiceRow(GLASSES, L.glasses || '', (k) => set('glasses', k), (k) => !k || isUnlocked(d, 'glasses:' + k)),
+          h('h3', { class: 'section-title' }, 'Aretes'), choiceRow(EARRINGS, L.earrings || '', (k) => set('earrings', k)),
           h('h3', { class: 'section-title' }, 'Mochila'), choiceRow(BAGS, L.bag || '', (k) => set('bag', k), (k) => !k || isUnlocked(d, 'bag:' + k)),
           h('p', { class: 'muted', style: { fontSize: '13px' } }, '🔒 Desbloquea más en la tienda 🛍️')
         );
@@ -321,8 +323,8 @@ export function customizePanel(island) {
           h('div', { class: 'row' }, h('div', { class: 'grow t1' }, 'Que me acompañe'), h('button', { class: `toggle ${P.on !== false ? 'on' : ''}`, onclick: () => setP('on', P.on === false) })),
           h('h3', { class: 'section-title' }, 'Nombre'), nameIn,
           h('h3', { class: 'section-title' }, 'Tipo'), choiceRow(PET_KINDS, P.kind, (k) => setP('kind', k), (k) => isUnlocked(d, 'pet:' + k)),
-          h('h3', { class: 'section-title' }, 'Color'), swatches(BASE_COLORS.concat(['#fff6ea', '#e8c49a', '#fff1a8']), P.color, (c) => setP('color', c), d),
-          h('h3', { class: 'section-title' }, 'Detalle (orejas, cachetes)'), swatches(BASE_COLORS.concat(['#a7744c']), P.accent, (c) => setP('accent', c), d)
+          h('h3', { class: 'section-title' }, 'Color'), swatches(BASE_COLORS.concat(['#fbfaf6', '#fff6ea', '#d8b48c', '#e8c49a', '#fff1a8']), P.color, (c) => setP('color', c), d),
+          h('h3', { class: 'section-title' }, 'Detalle (orejas, cachetes)'), swatches(BASE_COLORS.concat(['#efe8de', '#9c9ca6', '#a7744c']), P.accent, (c) => setP('accent', c), d)
         );
       }
     },
@@ -358,7 +360,7 @@ export function mailboxPanel(island) {
           h('div', { class: 'note', style: unread ? { borderLeftColor: '#ff7fa8', background: '#fff3f8' } : {} },
             h('div', { class: 'who' }, `${n.from || '???'} · ${new Date(n.ts).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${unread ? ' · nueva' : ''}`),
             h('div', { class: 'txt' }, n.text),
-            mine || n.id === 'pista' ? h('button', { class: 'btn tiny', style: { marginTop: '6px' }, onclick: async () => { if (await g.ui.confirm('¿Borrar esta notita?', { yes: 'Borrar' })) { g.session.sendOp({ t: 'noteDel', id: n.id }); setTimeout(() => !m.closed && m.refresh(), 300); } } }, '🗑️ Borrar') : null
+            mine || n.id === 'pista' || n.by === 'isla' ? h('button', { class: 'btn tiny', style: { marginTop: '6px' }, onclick: async () => { if (await g.ui.confirm('¿Borrar esta notita?', { yes: 'Borrar' })) { g.session.sendOp({ t: 'noteDel', id: n.id }); setTimeout(() => !m.closed && m.refresh(), 300); } } }, '🗑️ Borrar') : null
           )
         );
         if (unread) g.session.sendOp({ t: 'noteRead', id: n.id, who: g.profile.clientId });
