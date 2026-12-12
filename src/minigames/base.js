@@ -61,7 +61,7 @@ export class BaseMode {
     return id;
   }
   send(d) {
-    if (this.together) this.session.relay({ k: 'mg', mg: this.key, sd: this.seed, ...d });
+    if (this.together) this.session.relay({ ...d, k: 'mg', mg: this.key, sd: this.seed }); // 'k' es reservado: va al final para que nada lo pise
   }
   sfx(n, o) {
     this.game.audio.sfx(n, o);
