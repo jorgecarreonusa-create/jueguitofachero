@@ -264,6 +264,11 @@ export class Audio {
         this.noise(t, 0.04, { vol: 0.3 * v, freq: 4000, q: 0.8 });
         this.noise(t + 0.08, 0.05, { vol: 0.25 * v, freq: 3000, q: 0.8 });
         break;
+      case 'kiss':
+        this.tone(520, t, 0.12, { type: 'sine', vol: 0.1 * v, slideTo: 1150 });
+        [523, 659, 784].forEach((f, i) => this.tone(f, t + 0.16 + i * 0.1, 0.7, { type: 'sine', vol: 0.09 * v, attack: 0.06 }));
+        this.tone(1568, t + 0.45, 0.5, { type: 'sine', vol: 0.04 * v });
+        break;
       case 'hug':
         this.tone(392, t, 0.4, { type: 'sine', vol: 0.12 * v, attack: 0.05 });
         this.tone(494, t + 0.12, 0.4, { type: 'sine', vol: 0.12 * v, attack: 0.05 });

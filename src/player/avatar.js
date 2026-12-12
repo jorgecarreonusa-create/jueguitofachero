@@ -396,6 +396,13 @@ export class Avatar {
         armRz = 0.55;
         bodyTilt = 0.15;
         headTilt = 0.2;
+      } else if (e === 'beso') {
+        bodyTilt = 0.24;
+        headTilt = Math.sin(k * 2) * 0.05;
+        armL = -0.7;
+        armR = -0.7;
+        armLz = -0.35;
+        armRz = 0.35;
       } else if (e === 'chocala') {
         armR = -2.9;
         armRz = -0.15;
@@ -457,7 +464,7 @@ export class Avatar {
       this.nextBlink = 2.5 + Math.random() * 3.5;
     }
     if (this.blink > 0) this.blink -= dt;
-    this.eyes.scale.y = this.blink > 0 || this.emote === 'dormir' || this.emote === 'risa' ? 0.15 : 1;
+    this.eyes.scale.y = this.blink > 0 || this.emote === 'dormir' || this.emote === 'risa' || this.emote === 'beso' ? 0.15 : 1;
 
     const k = 18;
     this.legs[0].rotation.x = damp(this.legs[0].rotation.x, legL, k, dt);

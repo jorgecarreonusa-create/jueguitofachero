@@ -229,13 +229,18 @@ export const FURNITURE = {
     m.cyl(0.2, 0.12, 0.1, '#d9d4e8', 0.5, 0.8, 0.5, { seg: 12 });
     m.sphere(0.1, '#c9ecff', 0.5, 0.9, 0.5);
   },
+  // réplica del corazón de madera: marco hueco con su tablita
   replica_corazon(m) {
-    m.cyl(0.22, 0.26, 0.3, '#b08463', 0.5, 0.15, 0.5, { seg: 12 });
-    const s = new THREE.Shape();
-    heartPath(s, 0.32);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 10 });
-    g.center();
-    m.add(g, '#c98d5b', 0.5, 0.62, 0.5);
+    const K = 0.4;
+    m.box(0.5, 0.08, 0.3, '#a8744a', 0.5, 0.04, 0.5, { r: 0.03 });
+    const s = heartPath(new THREE.Shape(), K);
+    s.holes.push(heartPath(new THREE.Path(), K * 0.78));
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 2, curveSegments: 14 });
+    g.translate(0, 0, -0.035);
+    const oy = 0.08 + 0.95 * K;
+    m.add(g, '#c98d5b', 0.5, oy, 0.5);
+    m.box(0.56, 0.05, 0.12, '#b37a4c', 0.5, oy - 0.22 * K, 0.5, { r: 0.015 });
+    m.sphere(0.035, '#e0566f', 0.5, oy + 0.6 * K, 0.545, { seg: 8, segY: 6 });
   },
 };
 

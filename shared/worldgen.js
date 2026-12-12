@@ -255,13 +255,12 @@ export function generateIsland(seed) {
 // Plantilla fija de la zona del corazón: siempre igual, en toda partida.
 export function heartTemplate(x, y, z) {
   const ht = hillTop(x, z);
-  // cueva
+  // cueva (con espacio para el corazón grande y para sentarse en él)
   const inCave =
-    (x >= 46 && x <= 50 && z >= 16 && z <= 19 && y >= 12 && y <= 14) ||
-    (x >= 47 && x <= 49 && z >= 17 && z <= 18 && y === 15) ||
+    (x >= 45 && x <= 51 && z >= 15 && z <= 19 && y >= 12 && y <= 15) ||
+    (x >= 46 && x <= 50 && z >= 16 && z <= 18 && y === 16) ||
     (x >= 47 && x <= 48 && z === 20 && y >= 12 && y <= 14);
   if (inCave) return 0;
-  if (x === HEART.x && y === HEART.y && z === HEART.z) return ID.tronco;
   // cascada (columna de agua frente a la entrada)
   if ((x === 47 || x === 48) && z === 21 && y >= 12 && y <= hillTop(x, 20)) return ID.agua;
   // arroyito arriba de la colina que alimenta la cascada
@@ -269,7 +268,7 @@ export function heartTemplate(x, y, z) {
   if (ht > 0) {
     if (y > ht) return 0;
     if (y === ht) return ID.pasto;
-    if (y >= GROUND && x >= 45 && x <= 51 && z >= 15 && z <= 20) return ID.piedra_musgo;
+    if (y >= GROUND && x >= 44 && x <= 52 && z >= 14 && z <= 20) return ID.piedra_musgo;
     return y >= ht - 2 ? ID.piedra : ID.piedra;
   }
   // suelo normal
@@ -281,8 +280,9 @@ export function heartTemplate(x, y, z) {
   return y >= GROUND - 2 ? ID.tierra : ID.piedra;
 }
 
-// Fuerza la zona del corazón: cueva, tocón y cascada. Se aplica al generar,
-// al cargar, al importar y al recibir mundos por la red.
+// Fuerza la zona del corazón: cueva y cascada (el corazón de madera es un
+// modelo aparte). Se aplica al generar, al cargar, al importar y al recibir
+// mundos por la red.
 export function stampHeart(blocks, meta) {
   const Z = HEART_ZONE;
   for (let y = Z.y0; y <= Z.y1; y++) {
@@ -295,9 +295,9 @@ export function stampHeart(blocks, meta) {
       }
     }
   }
-  // Una cama de florecitas a los pies del tocón
-  const f = idx(HEART.x - 1, HEART.y, HEART.z + 1);
-  blocks[f] = ID.florecita;
-  const f2 = idx(HEART.x + 1, HEART.y, HEART.z + 2);
-  blocks[f2] = ID.hongo;
+  // Florecitas a los lados del corazón
+  blocks[idx(HEART.x - 3, HEART.y, HEART.z + 1)] = ID.florecita;
+  blocks[idx(HEART.x + 3, HEART.y, HEART.z + 1)] = ID.florecita;
+  blocks[idx(HEART.x - 3, HEART.y, HEART.z - 1)] = ID.flor_rosa;
+  blocks[idx(HEART.x + 3, HEART.y, HEART.z + 3)] = ID.hongo;
 }
