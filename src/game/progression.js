@@ -99,6 +99,40 @@ export const SHOP = [
   I('bag:estrella', 'bag', 'Mochila estrella', 50, 2),
   I('bag:conejito', 'bag', 'Mochila conejito', 55, 3),
   I('bag:alitas', 'bag', 'Alitas', 80, 4),
+  // clóset
+  I('top:top', 'top', 'Top corto', 35, 1, { icon: '🎽' }),
+  I('top:hoodie', 'top', 'Hoodie', 35, 1, { icon: '🧥' }),
+  I('top:polo', 'top', 'Camisa polo', 30, 1, { icon: '👕' }),
+  I('top:vestido', 'top', 'Vestido', 45, 1, { icon: '👗' }),
+  I('top:bodysuit', 'top', 'Bodysuit', 40, 2, { icon: '🩱' }),
+  I('top:formal', 'top', 'Camisa formal', 40, 2, { icon: '👔' }),
+  I('top:vestido_tirantes', 'top', 'Vestido de tirantes', 50, 2, { icon: '👗' }),
+  I('top:blazer', 'top', 'Saco elegante', 70, 3, { icon: '🧥' }),
+  I('top:vestido_largo', 'top', 'Vestido de gala', 90, 4, { icon: '👗' }),
+  I('bottom:shorts', 'bottom', 'Shorts', 25, 1, { icon: '🩳' }),
+  I('bottom:falda', 'bottom', 'Falda', 30, 1, { icon: '👗' }),
+  I('bottom:vestir', 'bottom', 'Pantalón de vestir', 35, 2, { icon: '👖' }),
+  I('bottom:falda_larga', 'bottom', 'Falda larga', 45, 2, { icon: '👗' }),
+  I('feet:zuecos', 'feet', 'Zuecos de hoyitos', 40, 1, { icon: '🩴' }),
+  I('feet:balerinas', 'feet', 'Balerinas', 35, 1, { icon: '🩰' }),
+  I('feet:zapatos', 'feet', 'Zapatos de vestir', 40, 2, { icon: '👞' }),
+  I('feet:botines', 'feet', 'Botines', 45, 2, { icon: '🥾' }),
+  I('feet:tacones', 'feet', 'Tacones', 55, 3, { icon: '👠' }),
+  I('neck:corbata', 'neck', 'Corbata', 30, 1, { icon: '👔' }),
+  I('neck:monito', 'neck', 'Corbata de moño', 30, 1, { icon: '🎀' }),
+  I('neck:mascada', 'neck', 'Mascada', 35, 1, { icon: '🧣' }),
+  I('neck:cadena', 'neck', 'Cadenita con corazón', 45, 2, { icon: '💛' }),
+  I('neck:perlas', 'neck', 'Collar de perlas', 50, 2, { icon: '📿' }),
+  I('hat:diadema', 'hat', 'Diadema', 20, 1, { icon: '🎀' }),
+  I('hat:liston', 'hat', 'Moño de listón', 30, 1, { icon: '🎀' }),
+  I('hat:boina', 'hat', 'Boina', 40, 2, { icon: '🧢' }),
+  I('hat:diadema_perlas', 'hat', 'Diadema de perlas', 45, 2, { icon: '👑' }),
+  I('bag:cruzada', 'bag', 'Bolsa cruzada', 40, 1, { icon: '👜' }),
+  I('bag:bolsa', 'bag', 'Bolsa de mano', 50, 2, { icon: '👛' }),
+  I('color:champan', 'color', 'Color champán', 15, 1, { hex: '#f3e2c7' }),
+  I('color:rosapalo', 'color', 'Color rosa palo', 15, 1, { hex: '#e8b4b8' }),
+  I('color:vino', 'color', 'Color vino', 20, 2, { hex: '#7a2a3a' }),
+  I('color:esmeralda', 'color', 'Color esmeralda', 20, 2, { hex: '#2f8f6f' }),
   I('pet:gatito', 'pet', 'Mascota: Gatito', 60, 2),
   I('pet:conejito', 'pet', 'Mascota: Conejito', 60, 2),
   I('pet:pollito', 'pet', 'Mascota: Pollito', 60, 3),
@@ -114,9 +148,9 @@ export const SHOP = [
   I('emote:dormir', 'emote', 'Emote: Siestita', 20, 2),
   I('emote:celebrar', 'emote', 'Emote: ¡Celebrar!', 30, 2),
 ];
-export const FREE = new Set(['hat:gorra', 'hat:mono', 'pet:perrito', 'pet:poodle', 'pet:yorki', 'glasses:rectangulares', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
+export const FREE = new Set(['top:blusa', 'top:manitos', 'bottom:jeans', 'feet:tenis', 'hat:gorra', 'hat:mono', 'pet:perrito', 'pet:poodle', 'pet:yorki', 'glasses:rectangulares', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
 
-export const BASE_COLORS = ['#ffffff', '#ffb3c7', '#ff9ec4', '#9fd0ff', '#cdb8f5', '#a8ecd0', '#ffe27a', '#ffd99e', '#8b9ad6', '#3f5f9e', '#26345e', '#e0414f', '#f2a7a7', '#c9a27e', '#5a4668', '#3d2a24', '#25232b'];
+export const BASE_COLORS = ['#ffffff', '#ffb3c7', '#ff9ec4', '#9fd0ff', '#cdb8f5', '#a8ecd0', '#ffe27a', '#ffd99e', '#8b9ad6', '#3f5f9e', '#26345e', '#e0414f', '#f2a7a7', '#c9a27e', '#5a4668', '#3d2a24', '#25232b', '#5b7db1', '#34507e', '#9a98a6', '#d9c4a5'];
 export const SKIN_COLORS = ['#fff4ee', '#fff0e4', '#f6d6bd', '#ffe2cc', '#ffd9bf', '#f2c4a0', '#d9a37e', '#b87d58', '#8f5a3c', '#6b4129'];
 export const HAIR_COLORS = ['#17151b', '#3d2a24', '#4a3328', '#6b4434', '#8a5a3c', '#c98d5b', '#f2d08a', '#ffb3c7', '#b9a2f0', '#9fd0ff', '#5a4668'];
 

@@ -10,6 +10,7 @@ import {
 } from '../game/progression.js';
 import { HAIR_STYLES, HATS, GLASSES, BAGS, EARRINGS, PATTERNS } from '../player/avatar.js';
 import { PET_KINDS } from '../player/pet.js';
+import { TOPS, BOTTOMS, FOOTWEAR, NECKS, isDress } from '../player/outfit.js';
 import { MODES } from '../minigames/registry.js';
 import { STATIONS } from '../../shared/constants.js';
 
@@ -144,7 +145,7 @@ export function inventoryPanel(island, tab = 'inventario') {
 
 function shopIcon(item) {
   const icons = { recipe: '📜', hat: '🎩', glasses: '👓', bag: '🎒', pet: '🐾', color: '🎨', emote: '💃' };
-  return icons[item.type] || '⭐';
+  return item.icon || icons[item.type] || '⭐';
 }
 
 export function shopPanel(island, items = null, title = 'Tienda de la isla') {
@@ -154,6 +155,7 @@ export function shopPanel(island, items = null, title = 'Tienda de la isla') {
     tabs: items ? null : [
       { key: 'recipe', label: '📜 Recetas' },
       { key: 'ropa', label: '👗 Ropa' },
+      { key: 'acc', label: '💍 Accesorios' },
       { key: 'pet', label: '🐾 Mascotas' },
       { key: 'otros', label: '🎨 Colores y emotes' },
     ],
@@ -163,7 +165,8 @@ export function shopPanel(island, items = null, title = 'Tienda de la isla') {
       body.appendChild(h('div', { class: 'row', style: { marginBottom: '10px' } }, h('div', { class: 'grow t1' }, `Tienes ⭐ ${d.stars} estrellitas`), h('span', { class: 'pill' }, `Isla nivel ${lv}`)));
       let list = items || SHOP.filter((s) => {
         if (tab === 'recipe') return s.type === 'recipe';
-        if (tab === 'ropa') return ['hat', 'glasses', 'bag'].includes(s.type);
+        if (tab === 'ropa') return ['top', 'bottom', 'feet'].includes(s.type);
+        if (tab === 'acc') return ['hat', 'glasses', 'bag', 'neck'].includes(s.type);
         if (tab === 'pet') return s.type === 'pet';
         return s.type === 'color' || s.type === 'emote';
       });
@@ -307,7 +310,7 @@ export function customizePanel(island) {
   island.portrait(true);
   const m = g.ui.modal({
     title: 'Personalizar',
-    tabs: [{ key: 'avatar', label: '🧸 Avatar' }, { key: 'mascota', label: '🐾 Mascota' }],
+    tabs: [{ key: 'avatar', label: '🧸 Avatar' }, { key: 'ropa', label: '👗 Ropa' }, { key: 'acc', label: '💍 Accesorios' }, { key: 'mascota', label: '🐾 Mascota' }],
     onClose: () => {
       island.portrait(false);
       g.saveProfile();
@@ -333,15 +336,27 @@ export function customizePanel(island) {
           h('h3', { class: 'section-title' }, 'Nombre'), nameIn,
           h('h3', { class: 'section-title' }, 'Piel'), swatches(SKIN_COLORS, L.skin, (c) => set('skin', c), { unlocks: {} }),
           h('h3', { class: 'section-title' }, 'Peinado'), choiceRow(HAIR_STYLES, L.hairStyle, (k) => set('hairStyle', k)),
-          h('h3', { class: 'section-title' }, 'Color de pelo'), swatches(HAIR_COLORS, L.hair, (c) => set('hair', c), d),
-          h('h3', { class: 'section-title' }, 'Playera'), swatches(BASE_COLORS, L.shirt, (c) => set('shirt', c), d),
+          h('h3', { class: 'section-title' }, 'Color de pelo'), swatches(HAIR_COLORS, L.hair, (c) => set('hair', c), d)
+        );
+      } else if (tab === 'ropa') {
+        const dress = isDress(L.top);
+        body.append(
+          h('h3', { class: 'section-title' }, 'Arriba'), choiceRow(TOPS, L.top || '', (k) => set('top', k), (k) => !k || isUnlocked(d, 'top:' + k)),
+          h('h3', { class: 'section-title' }, dress ? 'Color del vestido' : 'Color de arriba'), swatches(BASE_COLORS, L.shirt, (c) => set('shirt', c), d),
           h('h3', { class: 'section-title' }, 'Estampado'), choiceRow(PATTERNS, L.pattern || '', (k) => set('pattern', k)),
-          h('h3', { class: 'section-title' }, 'Pantalón'), swatches(BASE_COLORS, L.pants, (c) => set('pants', c), d),
-          h('h3', { class: 'section-title' }, 'Zapatos'), swatches(BASE_COLORS, L.shoes, (c) => set('shoes', c), d),
-          h('h3', { class: 'section-title' }, 'Sombrero'), choiceRow(HATS, L.hat || '', (k) => set('hat', k), (k) => !k || isUnlocked(d, 'hat:' + k)),
+          h('h3', { class: 'section-title' }, 'Abajo'), dress ? h('p', { class: 'muted', style: { fontSize: '13px' } }, 'Con vestido no hace falta nada abajo 👗') : choiceRow(BOTTOMS, L.bottom || '', (k) => set('bottom', k), (k) => !k || isUnlocked(d, 'bottom:' + k)),
+          dress ? null : h('h3', { class: 'section-title' }, 'Color de abajo'), dress ? null : swatches(BASE_COLORS, L.pants, (c) => set('pants', c), d),
+          h('h3', { class: 'section-title' }, 'Zapatos'), choiceRow(FOOTWEAR, L.feet || '', (k) => set('feet', k), (k) => !k || isUnlocked(d, 'feet:' + k)),
+          h('h3', { class: 'section-title' }, 'Color de zapatos'), swatches(BASE_COLORS, L.shoes, (c) => set('shoes', c), d),
+          h('p', { class: 'muted', style: { fontSize: '13px' } }, '🔒 Consigue más ropa en la tienda, en cofres y con el comerciante 🛍️')
+        );
+      } else if (tab === 'acc') {
+        body.append(
+          h('h3', { class: 'section-title' }, 'Cabeza'), choiceRow(HATS, L.hat || '', (k) => set('hat', k), (k) => !k || isUnlocked(d, 'hat:' + k)),
           h('h3', { class: 'section-title' }, 'Lentes'), choiceRow(GLASSES, L.glasses || '', (k) => set('glasses', k), (k) => !k || isUnlocked(d, 'glasses:' + k)),
           h('h3', { class: 'section-title' }, 'Aretes'), choiceRow(EARRINGS, L.earrings || '', (k) => set('earrings', k)),
-          h('h3', { class: 'section-title' }, 'Mochila'), choiceRow(BAGS, L.bag || '', (k) => set('bag', k), (k) => !k || isUnlocked(d, 'bag:' + k)),
+          h('h3', { class: 'section-title' }, 'Cuello'), choiceRow(NECKS, L.neck || '', (k) => set('neck', k), (k) => !k || isUnlocked(d, 'neck:' + k)),
+          h('h3', { class: 'section-title' }, 'Bolsa o mochila'), choiceRow(BAGS, L.bag || '', (k) => set('bag', k), (k) => !k || isUnlocked(d, 'bag:' + k)),
           h('p', { class: 'muted', style: { fontSize: '13px' } }, '🔒 Desbloquea más en la tienda 🛍️')
         );
       } else {

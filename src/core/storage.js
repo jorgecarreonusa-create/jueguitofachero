@@ -11,7 +11,7 @@ export const DEFAULT_LOOKS = {
   // Sheggy: pelo negro alborotado, lentes rectangulares, todo de negro y un toque rojo
   jorge: { skin: '#f6d6bd', hair: '#17151b', hairStyle: 'despeinado', shirt: '#25232b', pants: '#25232b', hat: '', glasses: 'rectangulares', bag: '', shoes: '#e0414f', pattern: '', earrings: '' },
   // Nayo: blanquita, pelo negro lacio y largo, blusa de puntitos y aros dorados
-  nayo: { skin: '#fff4ee', hair: '#17151b', hairStyle: 'lacio', shirt: '#26345e', pants: '#25232b', hat: '', glasses: '', bag: '', shoes: '#ff9ec4', pattern: 'puntos', earrings: 'aros' },
+  nayo: { skin: '#fff4ee', hair: '#17151b', hairStyle: 'lacio', top: 'blusa', shirt: '#26345e', pants: '#25232b', hat: '', glasses: '', bag: '', shoes: '#ff9ec4', pattern: 'puntos', earrings: 'aros' },
   otro: { skin: '#ffe0c7', hair: '#8a5a3c', hairStyle: 'chongo', shirt: '#a8ecd0', pants: '#ffd99e', hat: '', glasses: '', bag: '', shoes: '#ffffff' },
 };
 export const DEFAULT_PETS = {
