@@ -114,11 +114,11 @@ export const SHOP = [
   I('emote:dormir', 'emote', 'Emote: Siestita', 20, 2),
   I('emote:celebrar', 'emote', 'Emote: ¡Celebrar!', 30, 2),
 ];
-export const FREE = new Set(['hat:gorra', 'hat:mono', 'pet:perrito', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
+export const FREE = new Set(['hat:gorra', 'hat:mono', 'pet:perrito', 'pet:poodle', 'pet:yorki', 'glasses:rectangulares', 'emote:saludo', 'emote:corazon', 'emote:abrazo', 'emote:chocala', 'emote:sentarse']);
 
-export const BASE_COLORS = ['#ffffff', '#ffb3c7', '#9fd0ff', '#cdb8f5', '#a8ecd0', '#ffe27a', '#ffd99e', '#8b9ad6', '#f2a7a7', '#c9a27e', '#5a4668', '#3d2a24'];
-export const SKIN_COLORS = ['#fff0e4', '#ffe2cc', '#ffd9bf', '#f2c4a0', '#d9a37e', '#b87d58', '#8f5a3c', '#6b4129'];
-export const HAIR_COLORS = ['#3d2a24', '#4a3328', '#6b4434', '#8a5a3c', '#c98d5b', '#f2d08a', '#ffb3c7', '#b9a2f0', '#9fd0ff', '#5a4668'];
+export const BASE_COLORS = ['#ffffff', '#ffb3c7', '#ff9ec4', '#9fd0ff', '#cdb8f5', '#a8ecd0', '#ffe27a', '#ffd99e', '#8b9ad6', '#3f5f9e', '#26345e', '#e0414f', '#f2a7a7', '#c9a27e', '#5a4668', '#3d2a24', '#25232b'];
+export const SKIN_COLORS = ['#fff4ee', '#fff0e4', '#f6d6bd', '#ffe2cc', '#ffd9bf', '#f2c4a0', '#d9a37e', '#b87d58', '#8f5a3c', '#6b4129'];
+export const HAIR_COLORS = ['#17151b', '#3d2a24', '#4a3328', '#6b4434', '#8a5a3c', '#c98d5b', '#f2d08a', '#ffb3c7', '#b9a2f0', '#9fd0ff', '#5a4668'];
 
 export function isUnlocked(data, key) {
   return FREE.has(key) || !!data.unlocks[key];
@@ -238,6 +238,9 @@ export const ALBUM_SECTIONS = [
       { id: 'pa:chocala', name: 'Primer chócala', icon: '🙌' },
       { id: 'pa:banca', name: 'Juntitos en la banca', icon: '🪑' },
       { id: 'pa:racha', name: 'Racha de 3 días', icon: '🔥' },
+      { id: 'cel:nuestro_dia', name: 'Nuestro día', icon: '💛' },
+      { id: 'cel:cumple_nayo', name: 'Cumpleaños de Nayo', icon: '🎂' },
+      { id: 'cel:cumple_sheggy', name: 'Cumpleaños de Sheggy', icon: '🎂' },
     ],
   },
 ];

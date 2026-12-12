@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { MB, toonMat, textSprite, heartPath, disposeObject } from '../world/models.js';
 import { damp } from '../core/util.js';
 
-export const HAIR_STYLES = { corto: 'Corto', largo: 'Largo', coletas: 'Coletas', chongo: 'Chongo', rizos: 'Rizos', calvo: 'Sin pelo' };
-export const HATS = { '': 'Nada', gorra: 'Gorra', mono: 'Moñito', gorro: 'Gorrito', flores: 'Corona de flores', chef: 'Gorro de chef', orejitas: 'Orejitas', sombrero: 'Sombrero de sol', corona: 'Coronita', nube: 'Gorro nube' };
-export const GLASSES = { '': 'Nada', redondos: 'Lentes redondos', corazon: 'Lentes de corazón', sol: 'Lentes de sol', estrella: 'Lentes estrella' };
+export const HAIR_STYLES = { corto: 'Corto', despeinado: 'Despeinado', largo: 'Largo', lacio: 'Lacio largo', coletas: 'Coletas', chongo: 'Chongo', rizos: 'Rizos', calvo: 'Sin pelo' };
+export const HATS = { '': 'Nada', gorra: 'Gorra', mono: 'Moñito', gorro: 'Gorrito', flores: 'Corona de flores', chef: 'Gorro de chef', orejitas: 'Orejitas', sombrero: 'Sombrero de sol', corona: 'Coronita', nube: 'Gorro nube', fiesta: 'Gorrito de fiesta' };
+export const GLASSES = { '': 'Nada', rectangulares: 'Lentes rectangulares', redondos: 'Lentes redondos', corazon: 'Lentes de corazón', sol: 'Lentes de sol', estrella: 'Lentes estrella' };
+export const EARRINGS = { '': 'Nada', aros: 'Aros dorados', perlitas: 'Perlitas', corazones: 'Corazoncitos' };
+export const PATTERNS = { '': 'Liso', puntos: 'Puntitos', rayas: 'Rayitas' };
 export const BAGS = { '': 'Nada', mochila: 'Mochila', nube: 'Mochila nube', estrella: 'Mochila estrella', conejito: 'Mochila conejito', alitas: 'Alitas' };
 
 function part(builder, mat) {
@@ -56,6 +58,18 @@ export class Avatar {
     torso.add(new THREE.CapsuleGeometry(0.25, 0.18, 4, 12), L.shirt, 0, 0.27, 0);
     torso.sphere(0.25, L.pants, 0, 0.1, 0, { sy: 0.7, seg: 12 });
     torso.sphere(0.05, '#ffffff', 0, 0.42, 0.24, { sz: 0.4 });
+    const dark = new THREE.Color(L.shirt).getHSL({}).l < 0.62;
+    const dotCol = look.patternColor || (dark ? '#ffffff' : '#ff8fb1');
+    if (look.pattern === 'puntos') {
+      for (const [y, n, off, r] of [[0.24, 9, 0, 0.252], [0.33, 9, 0.5, 0.252], [0.42, 8, 0, 0.24]]) {
+        for (let i = 0; i < n; i++) {
+          const a = ((i + off) / n) * Math.PI * 2;
+          torso.sphere(0.032, dotCol, Math.sin(a) * r, y, Math.cos(a) * r, { sz: 0.3, ry: a, seg: 8, segY: 6 });
+        }
+      }
+    } else if (look.pattern === 'rayas') {
+      for (const y of [0.25, 0.33, 0.41]) torso.torus(y > 0.4 ? 0.243 : 0.252, 0.014, dotCol, 0, y, 0, { rx: Math.PI / 2, segT: 22, segR: 4 });
+    }
     this.body.add(part(torso));
 
     // piernas (con pivote en la cadera)
@@ -77,6 +91,7 @@ export class Avatar {
       pivot.position.set(sx * 0.27, 0.4, 0);
       const am = new MB();
       am.add(new THREE.CapsuleGeometry(0.07, 0.16, 3, 8), L.shirt, sx * 0.03, -0.13, 0);
+      if (look.pattern === 'puntos') for (const [dy, a] of [[-0.08, 0.4], [-0.17, 2.6], [-0.12, -1.6]]) am.sphere(0.024, dotCol, sx * 0.03 + Math.sin(a) * 0.072, dy, Math.cos(a) * 0.072, { sz: 0.3, ry: a, seg: 8, segY: 6 });
       am.sphere(0.075, L.skin, sx * 0.04, -0.3, 0);
       pivot.add(part(am));
       this.body.add(pivot);
@@ -117,6 +132,16 @@ export class Avatar {
       for (let i = -2; i <= 2; i++) pm.sphere(0.1, L.hair, i * 0.1, 0.22 - Math.abs(i) * 0.03, 0.3 - Math.abs(i) * 0.03, { sz: 0.6 });
       if (style === 'largo') {
         pm.box(0.68, 0.6, 0.3, L.hair, 0, -0.32, -0.18, { r: 0.14 });
+      } else if (style === 'lacio') {
+        // lacio y largo: cae derechito por la espalda y enmarca la cara
+        pm.box(0.74, 0.92, 0.26, L.hair, 0, -0.38, -0.2, { r: 0.1 });
+        for (const sx of [-1, 1]) pm.box(0.11, 0.66, 0.16, L.hair, sx * 0.37, -0.3, -0.04, { r: 0.05 });
+        pm.box(0.5, 0.1, 0.12, L.hair, 0, 0.24, 0.27, { r: 0.05 });
+      } else if (style === 'despeinado') {
+        // pelo alborotado: mechones parados para todos lados
+        // mechones redonditos y ladeados, como recién levantado
+        const tufts = [[0.02, 0.38, 0.04, 0.35, 0.2], [-0.17, 0.35, 0.1, 0.8, 0.4], [0.19, 0.35, 0.06, -0.9, 0.25], [-0.06, 0.37, -0.17, 0.4, -0.7], [0.13, 0.35, -0.2, -0.5, -0.75], [-0.3, 0.24, -0.05, 1.3, 0.1], [0.31, 0.24, -0.06, -1.3, 0.0], [0.05, 0.28, 0.27, -0.35, 1.25], [-0.13, 0.27, 0.27, 0.7, 1.2], [0.2, 0.25, 0.25, -0.9, 1.15]];
+        for (const [x, y, z, rz, rx] of tufts) pm.sphere(0.1, L.hair, x, y, z, { sy: 1.55, sx: 0.8, rz, rx, seg: 8, segY: 6 });
       } else if (style === 'coletas') {
         pm.sphere(0.15, L.hair, -0.44, -0.12, -0.08);
         pm.sphere(0.15, L.hair, 0.44, -0.12, -0.08);
@@ -135,6 +160,7 @@ export class Avatar {
     // accesorios
     this.addHat(look.hat);
     this.addGlasses(look.glasses);
+    this.addEarrings(look.earrings);
     this.addBag(look.bag, L);
     // raqueta (solo en pádel)
     const rk = new MB();
@@ -212,6 +238,11 @@ export class Avatar {
           m.sphere(0.03, '#ff9ec4', Math.cos(a) * 0.24, 0.42, Math.sin(a) * 0.24 + 0.01);
         }
         break;
+      case 'fiesta':
+        m.cone(0.2, 0.42, '#ff9ec4', 0.06, 0.56, 0, { rz: -0.15, seg: 14 });
+        for (let i = 0; i < 3; i++) m.torus(0.15 - i * 0.045, 0.018, ['#ffe27a', '#9fd0ff', '#ffffff'][i], 0.04 + i * 0.022, 0.44 + i * 0.12, 0, { rx: Math.PI / 2, rz: -0.15, segT: 14, segR: 4 });
+        m.sphere(0.07, '#ffe27a', 0.12, 0.79, 0);
+        break;
       case 'nube':
         m.sphere(0.24, '#ffffff', 0, 0.42, 0);
         m.sphere(0.2, '#ffffff', -0.22, 0.34, 0.02);
@@ -229,6 +260,19 @@ export class Avatar {
     const m = new MB();
     const z = 0.37;
     switch (g) {
+      case 'rectangulares': {
+        const c = '#2a2430';
+        for (const sx of [-1, 1]) {
+          const x = sx * 0.135;
+          m.box(0.2, 0.022, 0.02, c, x, 0.058, z);
+          m.box(0.2, 0.022, 0.02, c, x, -0.058, z);
+          m.box(0.022, 0.13, 0.02, c, x - 0.09, 0, z);
+          m.box(0.022, 0.13, 0.02, c, x + 0.09, 0, z);
+        }
+        m.box(0.07, 0.02, 0.02, c, 0, 0.03, z);
+        for (const sx of [-1, 1]) m.box(0.02, 0.02, 0.3, c, sx * 0.235, 0.04, z - 0.15);
+        break;
+      }
       case 'redondos':
         m.torus(0.09, 0.015, '#5a4668', -0.135, 0, z, { segT: 14 });
         m.torus(0.09, 0.015, '#5a4668', 0.135, 0, z, { segT: 14 });
@@ -265,6 +309,27 @@ export class Avatar {
     }
     const mesh = m.mesh();
     mesh.material = toonMat('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
+    this.head.add(mesh);
+  }
+
+  addEarrings(e) {
+    if (!e) return;
+    const m = new MB();
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.405;
+      const ex = sx * 0.355, ez = 0.1;
+      if (e === 'aros') {
+        m.torus(0.06, 0.014, '#e7b648', ex, -0.27, ez, { ry: sx * 1.0, segT: 18, segR: 5 });
+        m.sphere(0.02, '#f5d27a', ex, -0.205, ez);
+      } else if (e === 'perlitas') {
+        m.sphere(0.034, '#fffaf2', ex, -0.21, ez);
+      } else if (e === 'corazones') {
+        const g = new THREE.ShapeGeometry(heartPath(new THREE.Shape(), 0.045), 5);
+        m.add(g, '#ff7fa8', ex, -0.25, ez + 0.02, { ry: sx * 0.9 });
+      } else return;
+    }
+    const mesh = m.mesh();
+    if (e === 'corazones') mesh.material = toonMat('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
     this.head.add(mesh);
   }
 

@@ -8,13 +8,15 @@ const K_WORLD = 'islanube.world.v1';
 const K_WORLD_PREV = 'islanube.world.prev.v1';
 
 export const DEFAULT_LOOKS = {
-  jorge: { skin: '#ffd9bf', hair: '#4a3328', hairStyle: 'corto', shirt: '#9fd0ff', pants: '#8b9ad6', hat: 'gorra', glasses: '', bag: '', shoes: '#ffffff' },
-  nayo: { skin: '#ffe2cc', hair: '#3d2a24', hairStyle: 'largo', shirt: '#ffb8cf', pants: '#c9b6f2', hat: 'mono', glasses: '', bag: 'nube', shoes: '#ffffff' },
+  // Sheggy: pelo negro alborotado, lentes rectangulares, todo de negro y un toque rojo
+  jorge: { skin: '#f6d6bd', hair: '#17151b', hairStyle: 'despeinado', shirt: '#25232b', pants: '#25232b', hat: '', glasses: 'rectangulares', bag: '', shoes: '#e0414f', pattern: '', earrings: '' },
+  // Nayo: blanquita, pelo negro lacio y largo, blusa de puntitos y aros dorados
+  nayo: { skin: '#fff4ee', hair: '#17151b', hairStyle: 'lacio', shirt: '#26345e', pants: '#25232b', hat: '', glasses: '', bag: '', shoes: '#ff9ec4', pattern: 'puntos', earrings: 'aros' },
   otro: { skin: '#ffe0c7', hair: '#8a5a3c', hairStyle: 'chongo', shirt: '#a8ecd0', pants: '#ffd99e', hat: '', glasses: '', bag: '', shoes: '#ffffff' },
 };
 export const DEFAULT_PETS = {
-  jorge: { kind: 'perrito', color: '#e8c49a', accent: '#a7744c', name: 'Galleta', on: true },
-  nayo: { kind: 'perrito', color: '#fff6ea', accent: '#ffb3c7', name: 'Bombón', on: true },
+  jorge: { kind: 'yorki', color: '#d8b48c', accent: '#9c9ca6', name: 'Chuy', on: true },
+  nayo: { kind: 'poodle', color: '#fbfaf6', accent: '#efe8de', name: 'Odi', on: true },
   otro: { kind: 'conejito', color: '#ffffff', accent: '#ffc6dc', name: 'Algodón', on: true },
 };
 

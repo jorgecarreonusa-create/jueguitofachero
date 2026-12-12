@@ -20,4 +20,5 @@ function showFatal(e) {
   if (msg) msg.textContent = /WebGL/i.test(String(e?.message)) ? 'Tu navegador no pudo abrir los gráficos 3D. Prueba con Chrome o Safari actualizados.' : 'Ups, algo falló al cargar. Recarga la página 🙏';
 }
 
-start();
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('vitrina')) import('./dev/vitrina.js').then((m) => m.vitrina());
+else start();

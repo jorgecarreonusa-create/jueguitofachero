@@ -19,6 +19,7 @@ import { Hud } from '../ui/hud.js';
 import * as P from '../ui/panels.js';
 import { h, fmtTime, damp, dampAngle } from '../core/util.js';
 import { HeartMoment } from './heartscene.js';
+import { Celebrations } from './celebrations.js';
 import { capturePhoto, showPhoto } from './photo.js';
 import { IslandEvents } from './events.js';
 import { Invites } from './invites.js';
@@ -131,6 +132,7 @@ export class Island {
 
     this.hud = new Hud(this);
     this.events = new IslandEvents(this);
+    this.celebrations = new Celebrations(this);
     this.invites = new Invites(this);
     this.fpsEl = null;
 
@@ -184,6 +186,7 @@ export class Island {
     if (!g.profile.tutorial.done) this.tutorial = new Tutorial(this);
     g.checkProgress();
     if (d.streak.count >= 3 && !d.album['pa:racha']) g.album('pa:racha');
+    if (this.celebrations.day) setTimeout(() => this.started && this.celebrations.greet(), 2600);
     this.hud.update();
     this.sendState(true);
   }
@@ -368,7 +371,7 @@ export class Island {
   async editSign(x, y, z) {
     const g = this.game;
     const k = `${x},${y},${z}`;
-    const text = await g.ui.prompt('¿Qué dice el letrero?', { value: this.data.signs[k] || '', max: 60, placeholder: 'Casita de Jorge y Nayo', ok: 'Escribir' });
+    const text = await g.ui.prompt('¿Qué dice el letrero?', { value: this.data.signs[k] || '', max: 60, placeholder: 'Casita de Sheggy y Nayo', ok: 'Escribir' });
     if (text === null) return;
     g.session.sendOp({ t: 'sign', k, text: text.trim() });
   }
@@ -476,7 +479,7 @@ export class Island {
     const p = this.ctrl.pos;
     if (this.sitting) return { label: '⬆️ Levantarse', fn: () => this.standUp() };
     if (g.profile.seen?.heart && this.nearHeartSeat(p)) return { label: '🤎 Sentarse en el corazón', fn: () => this.sitHeart() };
-    const ev = this.events.interactAt(p);
+    const ev = this.events.interactAt(p) || this.celebrations.interactAt(p);
     if (ev) return ev;
     const st = this.stations.nearest(p);
     if (st) return { label: st.action, fn: () => this.useStation(st.key) };
@@ -766,6 +769,7 @@ export class Island {
 
   onRelay(from, d) {
     if (d && d.k === 'heartKiss') return this.onHeartKissRelay();
+    if (d && d.k === 'cake') return this.celebrations.onRelay(d);
     this.invites.onRelay(from, d);
   }
 
@@ -1274,6 +1278,7 @@ export class Island {
     this.particles.update(dt);
     this.sky.update(dt, cyc.phase, cyc.dayFrac, g.camera.position);
     this.events.update(dt, now);
+    this.celebrations.update(dt);
     this.tutorial?.update(dt);
 
     // sonido del agua cerca de la cascada
@@ -1367,6 +1372,7 @@ export class Island {
     this.closePhotoMode();
     this.tutorial?.dispose();
     this.events.dispose();
+    this.celebrations.dispose();
     this.invites.dispose();
     g.audio.loop('water', false);
     for (const r of this.remotes.values()) r.dispose();
