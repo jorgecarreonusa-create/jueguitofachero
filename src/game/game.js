@@ -43,7 +43,8 @@ export class Game {
     this.lastSave = 0;
     this.fpsAcc = [];
     this.autoQualityChecked = false;
-    this.clock = new THREE.Clock();
+    this.timer = new THREE.Timer();
+    this.timer.connect?.(document); // ignora el tiempo con la pestaña oculta
     this.applyQuality();
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 300));
@@ -114,7 +115,7 @@ export class Game {
     boot.classList.add('fade-out');
     setTimeout(() => boot.remove(), 600);
     if (this.profile) this.applySettings();
-    this.renderer.setAnimationLoop(() => this.frame());
+    this.renderer.setAnimationLoop((t) => this.frame(t));
     if (!this.profile) this.screens.who();
     else this.screens.main();
     this.audio.music('menu');
@@ -271,9 +272,16 @@ export class Game {
     this.island?.pause(ModeClass);
     try {
       this.mode = new ModeClass(this, opts);
+      this.pendingMode = null;
     } catch (e) {
       console.error(e);
+      try {
+        this.pendingMode?.dispose();
+      } catch {}
+      this.pendingMode = null;
       this.mode = null;
+      this.input.setJoyVisible(!!this.island);
+      this.input.lookEnabled = true;
       this.island?.resume(null);
       this.ui.toast('Ups, no se pudo abrir el minijuego');
       return;
@@ -360,8 +368,9 @@ export class Game {
   }
 
   // ---------- Bucle ----------
-  frame() {
-    let dt = this.clock.getDelta();
+  frame(time) {
+    this.timer.update(time);
+    let dt = this.timer.getDelta();
     if (dt > 0.1) dt = 0.1;
     this.fps(dt);
     try {

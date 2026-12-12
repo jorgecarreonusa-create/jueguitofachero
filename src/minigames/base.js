@@ -11,6 +11,7 @@ export class BaseMode {
 
   constructor(game, opts = {}) {
     this.game = game;
+    game.pendingMode = this; // por si el constructor falla, para poder limpiar
     this.opts = opts;
     this.opt = opts.opt;
     this.host = opts.host !== false;
@@ -24,17 +25,27 @@ export class BaseMode {
     this.timers = [];
     this.t = 0;
 
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
-    this.particles = new Particles(this.scene, game.quality.particles);
+    if (this.usesIsland) {
+      // se juega sobre la isla de verdad: sin escena ni cámara propias
+      this.island = game.island;
+      this.scene = null;
+      this.camera = null;
+      this.root = new THREE.Group();
+      this.island.scene.add(this.root);
+      this.particles = this.island.particles;
+    } else {
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
+      this.particles = new Particles(this.scene, game.quality.particles);
+    }
 
     this.layer = h('div', { class: 'mg-layer' });
     game.uiRoot.appendChild(this.layer);
     this.exitBtn = h('button', { class: 'round-btn mg-exit', 'aria-label': 'Salir', onclick: () => this.askQuit() }, '✕');
     this.layer.appendChild(this.exitBtn);
 
-    game.input.setJoyVisible(false);
-    game.input.lookEnabled = false;
+    game.input.setJoyVisible(this.usesIsland);
+    game.input.lookEnabled = this.usesIsland;
     this.listen(game.input, 'tap', (e) => !this.ended && !game.ui.modalOpen && this.onTap?.(e));
     this.listen(game.input, 'swipe', (e) => !this.ended && !game.ui.modalOpen && this.onSwipe?.(e));
   }
@@ -251,7 +262,7 @@ export class BaseMode {
   // ---------- ciclo ----------
   update(dt) {
     this.t += dt;
-    this.particles.update(dt);
+    if (!this.usesIsland) this.particles.update(dt); // la isla ya mueve sus partículas
     this.tick?.(dt);
   }
 
@@ -261,11 +272,21 @@ export class BaseMode {
     this.unsubs = [];
     for (const id of this.timers) clearTimeout(id);
     this.timers = [];
-    this.cleanup?.();
+    try {
+      this.cleanup?.();
+    } catch (e) {
+      console.error(e);
+    }
     this.layer.remove();
-    this.particles.dispose();
-    disposeObject(this.scene);
-    this.scene.clear();
+    if (this.usesIsland) {
+      this.root.removeFromParent();
+      disposeObject(this.root);
+      this.root.clear();
+    } else {
+      this.particles.dispose();
+      disposeObject(this.scene);
+      this.scene.clear();
+    }
     this.game.input.lookEnabled = true;
   }
 }
