@@ -890,3 +890,57 @@ textarea.field { min-height: 90px; resize: none; font-size: 17px; }
   .abtn.alt2 { bottom: 88px; right: 94px; }
   .interact-btn { bottom: calc(80px + var(--sab)); min-height: 50px; font-size: 17px; }
 }
+
+/* ---------- Minijuegos ---------- */
+#ui > .mg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+#ui .mg-layer > * { pointer-events: auto; }
+#ui .mg-layer .pass, #ui .mg-layer .mg-score, #ui .mg-layer .orders, #ui .mg-layer .mg-count, #ui .mg-layer .mg-msg, #ui .mg-layer .tap-ring, #ui .mg-layer .pad-hint { pointer-events: none; }
+.mg-exit { position: absolute; top: calc(8px + var(--sat)); right: calc(10px + var(--sar)); width: 50px; height: 50px; font-size: 22px; }
+.mg-count {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  font-size: clamp(60px, 14vw, 110px); font-weight: 900; color: #fff;
+  text-shadow: 0 4px 0 var(--pink-d), 0 10px 26px rgba(90, 70, 104, 0.35);
+}
+.mg-count.pop { animation: mgpop 0.5s ease-out; }
+@keyframes mgpop { 0% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } 60% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
+.mg-msg {
+  position: absolute; left: 50%; top: 24%; transform: translateX(-50%);
+  font-size: clamp(22px, 4.4vw, 36px); font-weight: 900; color: #fff; white-space: nowrap;
+  text-shadow: 0 3px 0 rgba(90, 70, 104, 0.45), 0 6px 18px rgba(90, 70, 104, 0.3);
+  transition: opacity 0.3s;
+}
+.mg-pad { position: absolute; right: calc(12px + var(--sar)); bottom: calc(12px + var(--sab)); width: 250px; height: 190px; pointer-events: none; }
+.mg-pad > * { pointer-events: auto; }
+.ing-bar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(6px + var(--sab));
+  display: flex; gap: 6px; padding: 6px 8px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(4px);
+}
+.ing {
+  width: 58px; height: 58px; border-radius: 18px; background: rgba(255, 255, 255, 0.95);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 28px; line-height: 1; box-shadow: 0 3px 0 rgba(90, 70, 104, 0.18); touch-action: none; position: relative;
+}
+.ing small { font-size: 9.5px; font-weight: 800; margin-top: 2px; color: var(--ink-l); white-space: nowrap; }
+.ing.on, .ing:active { transform: translateY(3px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+.ing.need { box-shadow: 0 0 0 3px #ffd36b, 0 3px 0 rgba(90, 70, 104, 0.18); }
+.ing.locked { opacity: 0.35; }
+.side-col {
+  position: absolute; right: calc(8px + var(--sar)); top: 50%; transform: translateY(-46%);
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, 0.55);
+}
+.order { position: relative; }
+.order .who { font-size: 18px; position: absolute; top: -8px; left: -6px; }
+.order .need { display: flex; gap: 2px; justify-content: center; font-size: 20px; }
+.order .need span.ok { opacity: 0.3; filter: grayscale(1); }
+.order .nm { font-size: 10.5px; font-weight: 800; color: var(--ink-l); white-space: nowrap; }
+.order.leaving { animation: orderOut 0.4s forwards; }
+@keyframes orderOut { to { transform: translateY(-20px) scale(0.8); opacity: 0; } }
+.combo { color: #ff7fa8; }
+.tap-ring { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px solid #ff9ec4; pointer-events: none; animation: ring 0.5s forwards; }
+.tap-ring.partner { border-color: #7fc4ff; }
+@keyframes ring { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.pad-hint { position: absolute; left: 50%; bottom: calc(80px + var(--sab)); transform: translateX(-50%); font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(90, 70, 104, 0.5); pointer-events: none; white-space: nowrap; }
+.mg-score.right { left: auto; right: calc(70px + var(--sar)); transform: none; }
+.mg-layer .orders { max-width: calc(100vw - 340px); }
+.order .nm { white-space: normal; line-height: 1.05; max-width: 86px; margin: 0 auto 2px; }

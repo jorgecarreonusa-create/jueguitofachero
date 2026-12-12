@@ -12,6 +12,7 @@ import { Island } from './island.js';
 import { Screens } from '../ui/screens.js';
 import { levelFromXp, ACHIEVEMENTS, questsFor } from './progression.js';
 import { dayKey } from '../../shared/rng.js';
+import '../minigames/index.js';
 
 const QUALITY = {
   baja: { pr: 1, fogFar: 85, particles: 0.4, aa: false, label: 'Baja' },
