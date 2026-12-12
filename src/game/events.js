@@ -186,7 +186,7 @@ export class IslandEvents {
   }
 
   spawnStars(c) {
-    const v = this.island.voxel;
+    const v = this.island.mainVoxel;
     const r = mulberry32(c.seed ^ 0x5bd1);
     const tex = starTexture();
     const d = this.island.data;
@@ -246,7 +246,7 @@ export class IslandEvents {
   }
 
   spawnMerchant(c) {
-    const v = this.island.voxel;
+    const v = this.island.mainVoxel;
     const root = new THREE.Group();
     this.merchantBody = merchantModel();
     root.add(this.merchantBody);

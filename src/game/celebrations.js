@@ -68,7 +68,7 @@ export class Celebrations {
   }
 
   build(day) {
-    const v = this.island.voxel;
+    const v = this.island.mainVoxel;
     const groundAt = (x, z) => {
       const y = v.groundBelow(x, 30, z);
       return y > -5 ? y : 12;

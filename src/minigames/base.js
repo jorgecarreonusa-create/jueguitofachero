@@ -132,7 +132,7 @@ export class BaseMode {
   }
 
   // ---------- fin, resultados y revancha ----------
-  results({ title, sub = '', lines = [], stars = 0, why = this.key, again = true }) {
+  results({ title, sub = '', lines = [], stars = 0, why = this.key, again = true, againLabel = null }) {
     if (this.resultsOpen) return;
     this.resultsOpen = true;
     this.reward(stars, why);
@@ -166,7 +166,7 @@ export class BaseMode {
             againBtn.textContent = `Esperando a ${this.partnerName}…`;
             this.send({ t: 'again' });
             this.tryAgain();
-          } }, this.together ? '¡Revancha!' : 'Otra vez');
+          } }, againLabel || (this.together ? '¡Revancha!' : 'Otra vez'));
           row.appendChild(againBtn);
         }
         body.appendChild(row);

@@ -92,6 +92,8 @@ export class Island {
       extraLights: [{ x: HEART.x, y: HEART.y + 1, z: HEART.z, level: 12 }],
     });
     this.sky = new Sky(this.scene, { center: new THREE.Vector3(WORLD_X / 2, 0, WORLD_Z / 2), seaY: -14 });
+    this.mainVoxel = this.voxel; // la isla de verdad (this.voxel cambia en expediciones)
+    this.away = null; // mundo aparte activo: { voxel, key, respawn }
     this.decor = new Decor(this.scene, this.voxel, w.data);
     this.stations = new Stations(this.scene);
     this.heart = new WoodenHeart(this.scene);
@@ -791,6 +793,7 @@ export class Island {
       dz: this.dizzy ? 1 : 0,
       tl: this.tool,
       mg: mode && !mode.usesIsland ? mode.key || 'mg' : '',
+      aw: this.away ? this.away.key : '',
       x: mode?.stateExtra ? mode.stateExtra() : undefined,
     };
     const key = JSON.stringify(st);
@@ -806,9 +809,9 @@ export class Island {
     const g = this.game;
     switch (op.t) {
       case 'b': {
-        this.voxel.changed(op.x, op.y, op.z);
+        this.mainVoxel.changed(op.x, op.y, op.z);
         this.decor.onChange(op.x, op.y, op.z);
-        if (!mine) {
+        if (!mine && !this.away) {
           const d2 = (op.x + 0.5 - this.ctrl.pos.x) ** 2 + (op.z + 0.5 - this.ctrl.pos.z) ** 2;
           if (d2 < 400) {
             if (op.id === 0) this.particles.burst(op.x + 0.5, op.y + 0.5, op.z + 0.5, '#e8dcff', 6, { speed: 2, life: 0.4 });
@@ -851,10 +854,10 @@ export class Island {
   }
 
   setWorld(w) {
-    this.voxel.setBlocks(w.blocks, w.meta);
+    this.mainVoxel.setBlocks(w.blocks, w.meta);
     this.decor.setData(w.data);
     this.decor.scan();
-    this.unstuck();
+    if (!this.away) this.unstuck();
     this.events.reset?.();
   }
 
@@ -1009,7 +1012,7 @@ export class Island {
       g.session.sendOp({ t: 'hint', text: 'Algo hecho con cariño se esconde cerca de la cascada…' });
     }
     // los brotes crecen y salen florecitas nuevas
-    const v = this.voxel;
+    const v = this.mainVoxel;
     const brotes = [];
     let flowers = 0;
     for (let i = 0; i < v.blocks.length; i++) {
@@ -1036,7 +1039,7 @@ export class Island {
   }
 
   growTree(x, y, z) {
-    const g = this.game, v = this.voxel;
+    const g = this.game, v = this.mainVoxel;
     const hgt = 4 + Math.floor(Math.random() * 2);
     for (let k = 1; k <= hgt + 1; k++) if (v.get(x, y + k, z) !== 0 || isProtected(x, y + k, z) || y + k >= WORLD_Y - 1) return;
     const leaf = [ID.hojas, ID.hojas_rosas, ID.hojas, ID.hojas_lavanda][Math.floor(Math.random() * 4)];
@@ -1054,6 +1057,36 @@ export class Island {
   }
 
   // ---------- ciclo ----------
+  // ---------- mundos aparte (expediciones, carrera) ----------
+  mainGroups() {
+    return [this.mainVoxel.group, this.decor.group, this.stations.group, this.heart.group, this.events.group, this.celebrations.group].filter(Boolean);
+  }
+
+  enterAway(voxel, { key, spawn, respawn, day = true }) {
+    this.away = { voxel, key, respawn, day, back: this.ctrl.pos.clone() };
+    this.voxel = voxel;
+    this.ctrl.setWorld(voxel);
+    for (const o of this.mainGroups()) o.visible = false;
+    this.ctrl.teleport(spawn.x, spawn.y, spawn.z);
+    this.unstuck();
+    this.rig.yaw = spawn.yaw || 0;
+    this.sendState(true);
+  }
+
+  leaveAway(to = null) {
+    const a = this.away;
+    if (!a) return;
+    this.away = null;
+    this.voxel = this.mainVoxel;
+    this.ctrl.setWorld(this.mainVoxel);
+    for (const o of this.mainGroups()) o.visible = true;
+    const p = to || a.back;
+    const gy = this.mainVoxel.groundBelow(p.x, WORLD_Y - 1, p.z);
+    this.ctrl.teleport(p.x, gy > 0 ? gy : p.y, p.z);
+    this.unstuck();
+    this.sendState(true);
+  }
+
   pause(ModeClass) {
     this.paused = true;
     this.closePhotoMode();
@@ -1145,7 +1178,7 @@ export class Island {
       const jump = !blocked && !modal && inp.isDown('jump');
       c.update(dt, move, this.rig.yaw, { jump, speedMul: mode?.speedMul || 1 });
       // el marco del corazón es sólido: no se atraviesa caminando
-      {
+      if (!this.away) {
         const dz = c.pos.z - HEART_POS.z, lim = HEART_HALF_DEPTH + 0.3;
         if (Math.abs(dz) < lim && Math.abs(c.pos.x - HEART_POS.x) < HEART_HALF_WIDTH && c.pos.y < HEART_POS.y + 1.6 && c.pos.y > HEART_POS.y - 2.4) {
           c.pos.z = HEART_POS.z + (dz >= 0 ? lim : -lim);
@@ -1168,8 +1201,11 @@ export class Island {
         }
       }
       if (c.pos.y < -10) {
-        this.spawn();
-        g.ui.toast('☁️ ¡Las nubes te regresaron a casa!', 'sky');
+        if (this.away) this.away.respawn();
+        else {
+          this.spawn();
+          g.ui.toast('☁️ ¡Las nubes te regresaron a casa!', 'sky');
+        }
         g.audio.sfx('poof');
       }
     }
@@ -1256,29 +1292,33 @@ export class Island {
 
     // corazón
     T.heart -= dt;
-    if (T.heart <= 0) {
+    if (T.heart <= 0 && !this.away) {
       T.heart = 0.2;
       this.checkHeart();
     }
 
     // pareja
     const now = g.session.now();
-    for (const r of this.remotes.values()) r.update(dt, now, this.voxel);
+    const awayKey = this.away ? this.away.key : '';
+    for (const r of this.remotes.values()) r.update(dt, now, this.voxel, awayKey);
 
     // mascota (con la pista del corazón)
     let lookAt = null;
-    if (!g.profile.seen?.heart && c.pos.distanceToSquared(HEART_POS) < 18 * 18) lookAt = HEART_POS;
+    if (!this.away && !g.profile.seen?.heart && c.pos.distanceToSquared(HEART_POS) < 18 * 18) lookAt = HEART_POS;
     this.pet.update(dt, { pos: c.pos, yaw: c.yaw }, this.voxel, lookAt);
 
     // mundo
     this.voxel.update(g.camera.position, this.chunkBudget || 2);
-    this.decor.update(dt);
-    this.stations.update(dt);
-    this.heart.update(dt, g.camera.position);
+    if (!this.away) {
+      this.decor.update(dt);
+      this.stations.update(dt);
+      this.heart.update(dt, g.camera.position);
+      this.events.update(dt, now);
+      this.celebrations.update(dt);
+    }
     this.particles.update(dt);
-    this.sky.update(dt, cyc.phase, cyc.dayFrac, g.camera.position);
-    this.events.update(dt, now);
-    this.celebrations.update(dt);
+    // en los mundos aparte siempre es de día
+    this.sky.update(dt, this.away && this.away.day ? cyc.dayFrac * 0.4 : cyc.phase, cyc.dayFrac, g.camera.position);
     this.tutorial?.update(dt);
 
     // sonido del agua cerca de la cascada
@@ -1286,7 +1326,7 @@ export class Island {
     if (T.water <= 0) {
       T.water = 0.5;
       const dw = Math.hypot(c.pos.x - 47.5, c.pos.z - 21.5);
-      g.audio.loop('water', dw < 11 && !this.paused, Math.max(0.15, 1 - dw / 11));
+      g.audio.loop('water', dw < 11 && !this.paused && !this.away, Math.max(0.15, 1 - dw / 11));
     }
 
     // red
@@ -1365,7 +1405,8 @@ export class Island {
   dispose() {
     const g = this.game;
     for (const u of this.unsub) u();
-    g.profile.lastPos = { w: g.world?.worldId, x: Math.round(this.ctrl.pos.x * 10) / 10, y: Math.round(this.ctrl.pos.y * 10) / 10 + 0.2, z: Math.round(this.ctrl.pos.z * 10) / 10 };
+    const lp = this.away ? this.away.back : this.ctrl.pos;
+    g.profile.lastPos = { w: g.world?.worldId, x: Math.round(lp.x * 10) / 10, y: Math.round(lp.y * 10) / 10 + 0.2, z: Math.round(lp.z * 10) / 10 };
     g.saveProfile();
     this.cine?.dispose();
     this.cine = null;
