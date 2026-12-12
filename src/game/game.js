@@ -161,6 +161,29 @@ export class Game {
     this.lastSave = performance.now();
   }
 
+  // Si una copia más nueva de la isla reemplaza la mía, reenvía lo que escribí
+  // yo sin conexión (notitas, frasco y regalos) para que no se pierda.
+  rescueMine(old, w) {
+    const me = this.profile.clientId;
+    const od = old.data || {}, nd = w.data || {};
+    const has = (arr, id) => (arr || []).some((x) => x.id === id);
+    const cutoff = (nd.notes || []).length >= 40 ? Math.min(...nd.notes.map((x) => x.ts || 0)) : 0;
+    const ops = [];
+    for (const n of od.notes || []) {
+      if (n.by !== me || n.jar || n.gift || (n.ts || 0) < cutoff || has(nd.notes, n.id)) continue;
+      ops.push({ t: 'note', id: n.id, from: n.from, by: me, text: n.text });
+    }
+    for (const n of od.jar || []) {
+      if (n.by !== me || has(nd.jar, n.id) || has(nd.notes, 'f-' + n.id)) continue;
+      ops.push({ t: 'jarAdd', id: n.id, from: n.from, by: me, text: n.text });
+    }
+    for (const gf of od.gifts || []) {
+      if (gf.by !== me || has(nd.gifts, gf.id) || has(nd.notes, 'g-' + gf.id)) continue;
+      ops.push({ t: 'gift', id: gf.id, from: gf.from, by: me, item: gf.item, n: gf.n, text: gf.text });
+    }
+    if (ops.length) setTimeout(() => ops.forEach((op) => this.session.sendOp(op)), 600);
+  }
+
   // ---------- Sesión ----------
   wireSession() {
     const s = this.session;
@@ -177,6 +200,7 @@ export class Game {
       this.world = w;
       store.saveWorld(w);
       this.island?.setWorld(w);
+      if (old && w !== old && old.worldId === w.worldId) this.rescueMine(old, w);
     });
     s.on('synced', () => {
       if (this.pendingEnter && this.session.mode === 'online') {

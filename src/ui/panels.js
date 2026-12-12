@@ -12,6 +12,7 @@ import { HAIR_STYLES, HATS, GLASSES, BAGS, EARRINGS, PATTERNS } from '../player/
 import { PET_KINDS } from '../player/pet.js';
 import { TOPS, BOTTOMS, FOOTWEAR, NECKS, isDress } from '../player/outfit.js';
 import { MODES } from '../minigames/registry.js';
+import { loveLine } from '../game/love.js';
 import { STATIONS } from '../../shared/constants.js';
 
 const CAT_NAMES = { natural: 'Naturaleza', construccion: 'Construcción', deco: 'Luces', mueble: 'Muebles', especial: 'Especiales' };
@@ -53,6 +54,8 @@ export function menuPanel(island) {
       const mine = levelProgress(g.profile.xp);
       body.appendChild(h('p', { class: 'muted center', style: { marginTop: '12px' } },
         `Isla nivel ${lp.lv} · ${g.profile.name} nivel ${mine.lv} · Racha juntos: ${d.streak.count} día${d.streak.count === 1 ? '' : 's'} 🔥`));
+      const love = loveLine();
+      if (love) body.appendChild(h('p', { class: 'center', style: { margin: '4px 0 0', fontSize: '15px', fontWeight: '800', color: '#e0567f' } }, love));
     },
   });
 }
@@ -376,6 +379,31 @@ export function customizePanel(island) {
           h('h3', { class: 'section-title' }, 'Color'), swatches(BASE_COLORS.concat(['#fbfaf6', '#fff6ea', '#d8b48c', '#e8c49a', '#fff1a8']), P.color, (c) => setP('color', c), d),
           h('h3', { class: 'section-title' }, 'Detalle (orejas, cachetes)'), swatches(BASE_COLORS.concat(['#efe8de', '#9c9ca6', '#a7744c']), P.accent, (c) => setP('accent', c), d)
         );
+        // compañerito: una segunda mascota que sigue a la primera
+        const B = P.buddy;
+        const bOn = !!(B && B.on !== false);
+        const setB = (k, v) => {
+          P.buddy = P.buddy || { kind: 'poodle_ondulado', color: '#f2e4d0', accent: '#e4cdaa', name: 'Teo', on: true };
+          P.buddy[k] = v;
+          island.applyPet();
+          g.audio.sfx('pop');
+          m.refresh();
+        };
+        body.append(
+          h('h3', { class: 'section-title' }, '🐾 Compañerito'),
+          h('p', { class: 'muted', style: { fontSize: '13px', margin: '0 0 6px' } }, `Una segunda mascota que sigue a ${P.name || 'tu mascota'}.`),
+          h('div', { class: 'row' }, h('div', { class: 'grow t1' }, bOn ? `Que venga ${B.name}` : 'Que venga un compañerito'), h('button', { class: `toggle ${bOn ? 'on' : ''}`, onclick: () => setB('on', !bOn) }))
+        );
+        if (bOn) {
+          const bName = h('input', { class: 'field', maxlength: 14, value: B.name || '', style: { fontSize: '17px', minHeight: '44px' } });
+          bName.addEventListener('change', () => { B.name = bName.value.trim().slice(0, 14) || B.name; island.applyPet(); });
+          body.append(
+            h('h3', { class: 'section-title' }, 'Nombre del compañerito'), bName,
+            h('h3', { class: 'section-title' }, 'Tipo'), choiceRow(PET_KINDS, B.kind, (k) => setB('kind', k), (k) => isUnlocked(d, 'pet:' + k)),
+            h('h3', { class: 'section-title' }, 'Color'), swatches(BASE_COLORS.concat(['#fbfaf6', '#f2e4d0', '#d8b48c', '#e8c49a', '#fff1a8']), B.color, (c) => setB('color', c), d),
+            h('h3', { class: 'section-title' }, 'Detalle'), swatches(BASE_COLORS.concat(['#efe8de', '#e4cdaa', '#9c9ca6', '#a7744c']), B.accent, (c) => setB('accent', c), d)
+          );
+        }
       }
     },
   });
@@ -384,40 +412,137 @@ export function customizePanel(island) {
   m.el.parentElement.style.background = 'rgba(90,70,104,0.08)';
 }
 
-export function mailboxPanel(island) {
+// nombre de la pareja (para los textos)
+function partnerName(g, island) {
+  const r = island.partner();
+  if (r?.name) return r.name;
+  return g.profile.who === 'nayo' ? 'Sheggy' : g.profile.who === 'jorge' ? 'Nayo' : 'tu pareja';
+}
+
+export function mailboxPanel(island, tab = null) {
   const g = island.game;
+  const me = () => g.profile.clientId;
+  const giftsForMe = () => (g.world.data.gifts || []).filter((x) => x.by !== me());
   const m = g.ui.modal({
     title: '💌 Buzón',
     narrow: false,
-    render: (body) => {
+    tabs: [{ key: 'notas', label: '💌 Notitas' }, { key: 'frasco', label: '🫙 Frasco' }, { key: 'regalos', label: giftsForMe().length ? `🎁 Regalos (${giftsForMe().length})` : '🎁 Regalos' }],
+    tab: tab || (giftsForMe().length ? 'regalos' : 'notas'),
+    render: (body, t) => {
       const d = g.world.data;
+      const pn = partnerName(g, island);
+      const later = () => setTimeout(() => !m.closed && m.refresh(), 300);
+      if (t === 'frasco') {
+        const mine = (d.jar || []).filter((n) => n.by === me());
+        const forMe = (d.jar || []).filter((n) => n.by !== me()).length;
+        body.append(
+          h('p', { class: 'center', style: { fontSize: '16px', margin: '0 0 10px' } }, `Llena el frasco con muchas notitas: cada día que ${pn} entre a la isla le saldrá una sorpresa 💗`),
+          h('button', { class: 'btn pink wide', onclick: async () => {
+            const text = await g.ui.prompt('Una notita para el frasco', { multiline: true, max: 280, placeholder: `Algo bonito para ${pn}…`, ok: '🫙 Meter al frasco' });
+            if (text) {
+              g.session.sendOp({ t: 'jarAdd', id: Math.random().toString(36).slice(2, 10), from: g.profile.name, by: me(), text });
+              g.audio.sfx('pop');
+              g.ui.toast('Notita guardada en el frasco 🫙', 'pink');
+              later();
+            }
+          } }, '✍️ Meter una notita al frasco'),
+          h('div', { class: 'row', style: { justifyContent: 'center', gap: '10px', marginTop: '12px', flexWrap: 'wrap' } },
+            h('div', { class: 'pill' }, `🫙 ${mine.length} tuya${mine.length === 1 ? '' : 's'} esperando a ${pn}`),
+            h('div', { class: 'pill', style: { background: '#fff0f6' } }, forMe ? `💗 Hay ${forMe} para ti (sale una cada día)` : '💗 Ninguna para ti… todavía')
+          )
+        );
+        if (mine.length) {
+          const list = h('div', { class: 'list', style: { marginTop: '12px' } });
+          for (const n of [...mine].reverse()) {
+            list.appendChild(h('div', { class: 'note' },
+              h('div', { class: 'txt', style: { fontSize: '15px' } }, n.text),
+              h('button', { class: 'btn tiny', style: { marginTop: '6px' }, onclick: async () => { if (await g.ui.confirm('¿Sacar esta notita del frasco?', { yes: 'Sacarla' })) { g.session.sendOp({ t: 'jarDel', id: n.id }); later(); } } }, '🗑️ Sacar')
+            ));
+          }
+          body.appendChild(list);
+        }
+        return;
+      }
+      if (t === 'regalos') {
+        const forMe = giftsForMe();
+        const sent = (d.gifts || []).filter((x) => x.by === me());
+        if (forMe.length) {
+          body.appendChild(h('h3', { class: 'section-title' }, 'Para ti'));
+          const grid = h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' } });
+          for (const gf of forMe) {
+            grid.appendChild(h('div', { class: 'item', style: { minHeight: '140px' } },
+              h('div', { class: 'icon', style: { fontSize: '44px' } }, '🎁'),
+              h('div', { style: { fontSize: '14px' } }, `De ${gf.from || pn}`),
+              h('button', { class: 'btn tiny pink', onclick: () => island.openGift(gf, () => !m.closed && m.refresh()) }, '✨ Abrir')
+            ));
+          }
+          body.appendChild(grid);
+        }
+        body.appendChild(h('h3', { class: 'section-title' }, `Envolver un regalo para ${pn}`));
+        body.appendChild(h('p', { class: 'muted', style: { fontSize: '13px', margin: '0 0 8px' } }, 'Elige algo de tu inventario (un ramo de rosas, unos brownies, un mueble…) y escríbele un mensajito.'));
+        const inv = g.profile.inv;
+        const ids = Object.keys(inv).map(Number).filter((id) => inv[id] > 0 && BLOCKS[id]).sort((x, y) => (BLOCKS[y].food ? 1 : 0) - (BLOCKS[x].food ? 1 : 0) || x - y);
+        if (!ids.length) body.appendChild(h('p', { class: 'center muted' }, 'Tu inventario está vacío. ¡Haz algo bonito en el Taller!'));
+        const grid = h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(96px,1fr))' } });
+        for (const id of ids) {
+          grid.appendChild(h('button', { class: 'item', style: { minHeight: '104px' }, onclick: async () => {
+            const max = Math.min(99, inv[id]);
+            let n = 1;
+            if (max > 1 && !BLOCKS[id].food && BLOCKS[id].pass !== 'model') n = Math.min(max, 8);
+            const text = await g.ui.prompt(`🎁 Regalar ${n > 1 ? n + ' × ' : ''}${BLOCKS[id].name}`, { multiline: true, max: 200, placeholder: `Un mensajito para ${pn} (opcional)`, ok: '🎀 Envolver' });
+            if (text === null || text === undefined) return;
+            if (!(inv[id] >= n)) return;
+            inv[id] -= n;
+            g.profileDirty = true;
+            g.saveProfile();
+            g.session.sendOp({ t: 'gift', id: Math.random().toString(36).slice(2, 10), from: g.profile.name, by: me(), item: id, n, text: text || '' });
+            g.audio.sfx('fanfare');
+            island.particles.confetti(island.ctrl.pos.x, island.ctrl.pos.y + 1.5, island.ctrl.pos.z, 24);
+            g.ui.toast(`🎀 Regalo envuelto: ${pn} lo verá en su buzón`, 'pink', 3200);
+            later();
+          } },
+            h('img', { src: island.iconFor(id), style: { width: '44px', height: '44px' } }),
+            h('div', { style: { fontSize: '12px' } }, BLOCKS[id].name),
+            h('div', { class: 't2 muted' }, `× ${inv[id]}`)
+          ));
+        }
+        body.appendChild(grid);
+        if (sent.length) {
+          body.appendChild(h('h3', { class: 'section-title' }, 'Esperando a que los abra'));
+          body.appendChild(h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '8px' } }, ...sent.map((gf) => h('div', { class: 'pill' }, `🎁 ${gf.n > 1 ? gf.n + ' × ' : ''}${BLOCKS[gf.item]?.name || 'Regalo'}`))));
+        }
+        return;
+      }
       body.appendChild(h('button', { class: 'btn pink wide', onclick: async () => {
         const text = await g.ui.prompt('Escribe una notita', { multiline: true, max: 280, placeholder: 'Tu pareja la verá al entrar…', ok: 'Dejar en el buzón' });
         if (text) {
-          g.session.sendOp({ t: 'note', id: Math.random().toString(36).slice(2, 10), from: g.profile.name, by: g.profile.clientId, text });
+          g.session.sendOp({ t: 'note', id: Math.random().toString(36).slice(2, 10), from: g.profile.name, by: me(), text });
           g.audio.sfx('pop');
           g.ui.toast('Notita guardada en el buzón 💌', 'pink');
-          setTimeout(() => !m.closed && m.refresh(), 300);
+          later();
         }
       } }, '✍️ Escribir notita'));
       const notes = [...d.notes].reverse();
       if (!notes.length) body.appendChild(h('p', { class: 'center muted' }, 'Todavía no hay notitas. ¡Deja la primera!'));
       const list = h('div', { class: 'list', style: { marginTop: '12px' } });
       for (const n of notes) {
-        const mine = n.by === g.profile.clientId;
-        const unread = !mine && !n.read?.[g.profile.clientId];
+        const mine = n.by === me();
+        const unread = !mine && !n.read?.[me()];
+        const tag = n.jar ? ' · 🫙 del frasco' : n.gift ? ' · 🎁 regalo' : '';
         list.appendChild(
           h('div', { class: 'note', style: unread ? { borderLeftColor: '#ff7fa8', background: '#fff3f8' } : {} },
-            h('div', { class: 'who' }, `${n.from || '???'} · ${new Date(n.ts).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${unread ? ' · nueva' : ''}`),
+            h('div', { class: 'who' }, `${n.from || '???'} · ${new Date(n.ts).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${tag}${unread ? ' · nueva' : ''}`),
             h('div', { class: 'txt' }, n.text),
-            mine || n.id === 'pista' || n.by === 'isla' ? h('button', { class: 'btn tiny', style: { marginTop: '6px' }, onclick: async () => { if (await g.ui.confirm('¿Borrar esta notita?', { yes: 'Borrar' })) { g.session.sendOp({ t: 'noteDel', id: n.id }); setTimeout(() => !m.closed && m.refresh(), 300); } } }, '🗑️ Borrar') : null
+            n.gift && BLOCKS[n.gift] ? h('div', { class: 'row', style: { gap: '8px', marginTop: '6px', alignItems: 'center' } }, h('img', { src: island.iconFor(n.gift), style: { width: '32px', height: '32px' } }), h('span', { class: 't2' }, `${n.n > 1 ? n.n + ' × ' : ''}${BLOCKS[n.gift].name}`)) : null,
+            mine || n.id === 'pista' || n.by === 'isla' ? h('button', { class: 'btn tiny', style: { marginTop: '6px' }, onclick: async () => { if (await g.ui.confirm('¿Borrar esta notita?', { yes: 'Borrar' })) { g.session.sendOp({ t: 'noteDel', id: n.id }); later(); } } }, '🗑️ Borrar') : null
           )
         );
-        if (unread) g.session.sendOp({ t: 'noteRead', id: n.id, who: g.profile.clientId });
+        if (unread) g.session.sendOp({ t: 'noteRead', id: n.id, who: me() });
       }
       body.appendChild(list);
     },
   });
+  return m;
 }
 
 export function roomPanel(island, highlight = false) {

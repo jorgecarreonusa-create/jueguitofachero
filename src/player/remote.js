@@ -86,8 +86,7 @@ export class RemotePlayer {
     this.avatar.root.visible = show;
     this.shadow.visible = show;
     if (!show) {
-      this.pet.root.visible = false;
-      this.pet.shadow.visible = false;
+      this.pet.hide();
       return;
     }
     const rt = now - DELAY;

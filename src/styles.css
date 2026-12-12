@@ -741,6 +741,7 @@ button {
   text-align: center;
 }
 .special-date small { display: block; font-size: 0.38em; margin-top: 6px; }
+.special-date small.kiss { font-size: 0.26em; margin-top: 8px; opacity: 0.95; }
 @keyframes dateIn {
   from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.9); filter: blur(6px); }
 }

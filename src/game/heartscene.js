@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { HEART_POS, HEART_DATE, HEART_WORDS, HEART_SEAT } from '../world/heart.js';
 import { h, smoothstep } from '../core/util.js';
 import { capturePhoto, showPhoto } from './photo.js';
+import { FIRST_KISS } from './love.js';
 
 const tmp = new THREE.Vector3();
 
@@ -58,7 +59,7 @@ export class HeartMoment {
     }
     if (!this.flags.date && t >= this.dateAt) {
       this.flags.date = true;
-      this.dateEl = h('div', { class: 'special-date' }, HEART_DATE, h('small', {}, `${HEART_WORDS} 🤎`));
+      this.dateEl = h('div', { class: 'special-date' }, HEART_DATE, h('small', {}, `${HEART_WORDS} 🤎`), h('small', { class: 'kiss' }, `💋 Aquí, en esta tablita, fue nuestro primer beso · ${FIRST_KISS.label}`));
       g.uiRoot.appendChild(this.dateEl);
     }
     // cámara

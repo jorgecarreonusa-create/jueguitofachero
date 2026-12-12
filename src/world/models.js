@@ -229,6 +229,109 @@ export const FURNITURE = {
     m.cyl(0.2, 0.12, 0.1, '#d9d4e8', 0.5, 0.8, 0.5, { seg: 12 });
     m.sphere(0.1, '#c9ecff', 0.5, 0.9, 0.5);
   },
+  // ---------- antojos de Nayo ----------
+  fettuccine(m) {
+    m.cyl(0.3, 0.26, 0.04, '#ffffff', 0.5, 0.02, 0.5, { seg: 18 });
+    m.cyl(0.25, 0.25, 0.012, '#ffd0dc', 0.5, 0.045, 0.5, { seg: 18 });
+    m.sphere(0.2, '#fbe7b0', 0.5, 0.06, 0.5, { sy: 0.42, seg: 14, segY: 8 });
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9, r = 0.05 + (i % 3) * 0.04;
+      m.torus(0.05, 0.012, '#f6dc96', 0.5 + Math.cos(a) * r, 0.12 + (i % 2) * 0.015, 0.5 + Math.sin(a) * r, { rx: Math.PI / 2 + 0.3 * (i % 2), segT: 10, segR: 3 });
+    }
+    for (const [x, z] of [[0.46, 0.45], [0.56, 0.53], [0.5, 0.6], [0.4, 0.55]]) m.sphere(0.014, '#5fbf7f', x, 0.155, z, { seg: 5, segY: 4 });
+    m.box(0.035, 0.012, 0.3, '#d9d4e8', 0.78, 0.05, 0.5, { ry: 0.2 });
+  },
+  helado(m) {
+    m.cyl(0.13, 0.09, 0.16, '#ffb3c7', 0.5, 0.08, 0.5, { seg: 14 });
+    m.torus(0.13, 0.014, '#ffffff', 0.5, 0.16, 0.5, { rx: Math.PI / 2, segT: 16, segR: 4 });
+    m.sphere(0.15, '#f4f1ea', 0.5, 0.24, 0.5, { seg: 14, segY: 10 });
+    m.sphere(0.12, '#f4f1ea', 0.5, 0.38, 0.5, { seg: 14, segY: 10 });
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.4, yy = i < 10 ? 0.24 : 0.38, r = i < 10 ? 0.148 : 0.118, k = ((i * 0.37) % 1) - 0.5;
+      m.sphere(0.018, '#2e2228', 0.5 + Math.cos(a) * r * Math.cos(k), yy + Math.sin(k) * r, 0.5 + Math.sin(a) * r * Math.cos(k), { seg: 5, segY: 4 });
+    }
+    m.cyl(0.055, 0.055, 0.025, '#2e2228', 0.56, 0.47, 0.5, { rz: 1.1, seg: 12 });
+    m.cyl(0.04, 0.04, 0.027, '#f4f1ea', 0.56, 0.47, 0.5, { rz: 1.1, seg: 10 });
+  },
+  brownies(m) {
+    m.box(0.56, 0.03, 0.4, '#ffffff', 0.5, 0.015, 0.5, { r: 0.012 });
+    for (const [x, z, y, ry] of [[0.38, 0.45, 0.07, 0.1], [0.6, 0.55, 0.07, -0.2], [0.49, 0.5, 0.165, 0.5]]) {
+      m.box(0.19, 0.09, 0.17, '#6b4430', x, y, z, { r: 0.02, ry });
+      m.box(0.18, 0.02, 0.16, '#4a2c20', x, y + 0.05, z, { r: 0.008, ry });
+    }
+    m.sphere(0.03, '#e0314f', 0.5, 0.235, 0.5, { seg: 8, segY: 6 });
+  },
+  chocolates(m) {
+    const sh = heartPath(new THREE.Shape(), 0.26);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1, curveSegments: 10 });
+    m.add(g, '#e0566f', 0.5, 0.0, 0.52, { rx: -Math.PI / 2 });
+    const in2 = new THREE.ExtrudeGeometry(heartPath(new THREE.Shape(), 0.22), { depth: 0.01, bevelEnabled: false, curveSegments: 10 });
+    m.add(in2, '#ffd0dc', 0.5, 0.085, 0.52, { rx: -Math.PI / 2 });
+    for (const [x, z, c] of [[0.42, 0.42, '#5a3424'], [0.58, 0.42, '#f3e2c7'], [0.5, 0.5, '#5a3424'], [0.42, 0.58, '#8a5a3c'], [0.58, 0.58, '#5a3424'], [0.5, 0.66, '#f3e2c7']]) {
+      m.sphere(0.045, c, x, 0.115, z, { sy: 0.7, seg: 8, segY: 6 });
+    }
+    m.torus(0.035, 0.012, '#ffffff', 0.36, 0.1, 0.36, { rx: Math.PI / 2, segT: 10, segR: 4 });
+  },
+  rollitos(m) {
+    m.cyl(0.26, 0.17, 0.12, '#ffe27a', 0.5, 0.06, 0.5, { seg: 16 });
+    m.cyl(0.24, 0.24, 0.01, '#fff6d8', 0.5, 0.12, 0.5, { seg: 16 });
+    m.sphere(0.1, '#ffffff', 0.5, 0.13, 0.5, { sy: 0.6, seg: 12, segY: 8 });
+    for (let i = 0; i < 12; i++) {
+      const a = i * 0.52 + (i % 2) * 0.2, r = 0.15 + (i % 3) * 0.02;
+      m.cyl(0.024, 0.024, 0.13, i % 4 ? '#d6342f' : '#b8202a', 0.5 + Math.cos(a) * r, 0.15 + (i % 2) * 0.02, 0.5 + Math.sin(a) * r, { rz: 1.2, ry: -a + 0.6, rx: 0.3 * ((i % 3) - 1), seg: 6 });
+    }
+  },
+  cena(m) {
+    m.cyl(0.47, 0.47, 0.05, '#ffffff', 0.5, 0.76, 0.5, { seg: 18 });
+    m.cyl(0.48, 0.44, 0.16, '#ffffff', 0.5, 0.67, 0.5, { seg: 18, open: true });
+    m.cyl(0.06, 0.08, 0.6, WOOD_D, 0.5, 0.3, 0.5);
+    m.cyl(0.25, 0.28, 0.05, WOOD_D, 0.5, 0.03, 0.5);
+    m.cyl(0.035, 0.04, 0.14, '#fff7ea', 0.5, 0.86, 0.5, { seg: 8 });
+    m.sphere(0.025, '#ffcf5a', 0.5, 0.95, 0.5, { sy: 1.5, emissive: true });
+    m.cyl(0.03, 0.04, 0.1, '#bfe4ff', 0.36, 0.84, 0.42, { seg: 8 });
+    m.cyl(0.004, 0.004, 0.12, '#5fbf7f', 0.36, 0.93, 0.42, { seg: 4 });
+    m.sphere(0.03, '#e0314f', 0.36, 0.99, 0.42, { seg: 8, segY: 6 });
+    for (const z of [0.22, 0.78]) {
+      m.cyl(0.11, 0.1, 0.015, '#ffd0dc', 0.5, 0.795, z, { seg: 14 });
+      m.sphere(0.022, '#ffe27a', 0.42, 0.8, z, { seg: 6, segY: 4 });
+    }
+  },
+  mural_manitos(m) {
+    for (const x of [0.12, 0.88]) m.cyl(0.045, 0.05, 1.5, WOOD_D, x, 0.75, 0.5);
+    m.cyl(0.47, 0.47, 0.06, '#ffd23f', 0.5, 1.05, 0.5, { rx: Math.PI / 2, seg: 28 });
+    m.box(0.3, 0.12, 0.08, WOOD, 0.5, 0.42, 0.5, { r: 0.03 });
+  },
+  ramo_rosas(m) {
+    m.cone(0.2, 0.45, '#f3e2c7', 0.5, 0.3, 0.5, { rx: Math.PI, seg: 10 });
+    m.box(0.05, 0.09, 0.05, '#ff8fb1', 0.5, 0.17, 0.5, { r: 0.015 });
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9, r = i ? 0.1 : 0;
+      m.sphere(0.065, i % 3 ? '#e0314f' : '#c21f3c', 0.5 + Math.cos(a) * r, 0.56 + (i ? 0 : 0.04), 0.5 + Math.sin(a) * r, { seg: 8, segY: 6 });
+      if (i) m.sphere(0.045, '#5fbf7f', 0.5 + Math.cos(a + 0.4) * 0.16, 0.5, 0.5 + Math.sin(a + 0.4) * 0.16, { sy: 0.5, seg: 6, segY: 4 });
+    }
+  },
+  ramo_tulipanes(m) {
+    m.cone(0.2, 0.45, '#ffffff', 0.5, 0.3, 0.5, { rx: Math.PI, seg: 10 });
+    m.box(0.05, 0.09, 0.05, '#e0314f', 0.5, 0.17, 0.5, { r: 0.015 });
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05, r = i ? 0.1 : 0;
+      const x = 0.5 + Math.cos(a) * r, z = 0.5 + Math.sin(a) * r, y = 0.6 + (i ? 0 : 0.06);
+      m.cyl(0.008, 0.008, 0.2, '#5fbf7f', x, y - 0.1, z, { seg: 4 });
+      m.sphere(0.055, i % 2 ? '#ff8fb8' : '#ffb3cf', x, y, z, { sy: 1.4, seg: 8, segY: 6 });
+    }
+    for (let i = 0; i < 4; i++) m.box(0.03, 0.2, 0.01, '#7fd49a', 0.5 + Math.cos(i * 1.6) * 0.14, 0.5, 0.5 + Math.sin(i * 1.6) * 0.14, { ry: i * 1.6, rz: 0.3 });
+  },
+  frasco(m) {
+    m.cyl(0.17, 0.17, 0.34, '#e6f6ff', 0.5, 0.17, 0.5, { seg: 16 });
+    m.cyl(0.13, 0.13, 0.04, '#d3ecff', 0.5, 0.36, 0.5, { seg: 16 });
+    const cols = ['#ff9ec4', '#ffe27a', '#a9d8ff', '#cdb8f5', '#a8ecd0', '#ffffff'];
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9;
+      m.box(0.06, 0.12, 0.012, cols[i % cols.length], 0.5 + Math.cos(a) * 0.06, 0.42, 0.5 + Math.sin(a) * 0.06, { ry: a, rz: (i % 3 - 1) * 0.25 });
+    }
+    const hp = new THREE.ShapeGeometry(heartPath(new THREE.Shape(), 0.07), 6);
+    m.add(hp, '#ff6f91', 0.5, 0.18, 0.672);
+  },
   // réplica del corazón de madera: marco hueco con su tablita
   replica_corazon(m) {
     const K = 0.4;

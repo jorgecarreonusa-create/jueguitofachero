@@ -2,11 +2,25 @@
 import * as THREE from 'three';
 import { BLOCKS, isModel } from '../../shared/blocks.js';
 import { furnitureGeometry, toonVC, textSprite, MB, FURNITURE } from './models.js';
+import { manitosTexture } from './manitos.js';
 
 const m4 = new THREE.Matrix4();
 const q = new THREE.Quaternion();
 const up = new THREE.Vector3(0, 1, 0);
 const one = new THREE.Vector3(1, 1, 1);
+
+function freeSign(group, sp) {
+  group.remove(sp);
+  if (sp.userData.logo) {
+    for (const c of sp.children) {
+      c.geometry.dispose();
+      c.material.dispose();
+    }
+    return;
+  }
+  sp.material.map.dispose();
+  sp.material.dispose();
+}
 
 export class Decor {
   constructor(scene, voxel, data) {
@@ -59,7 +73,7 @@ export class Decor {
       this.dirty.add(BLOCKS[id].key);
     }
     if ((prevId && BLOCKS[prevId]?.key === 'columpio') || (id && BLOCKS[id]?.key === 'columpio')) this.rebuildSwings();
-    if ((prevId && BLOCKS[prevId]?.sign) || (id && BLOCKS[id]?.sign)) this.refreshSigns();
+    if ((prevId && (BLOCKS[prevId]?.sign || BLOCKS[prevId]?.logo)) || (id && (BLOCKS[id]?.sign || BLOCKS[id]?.logo))) this.refreshSigns();
   }
 
   rebuild(key) {
@@ -77,7 +91,13 @@ export class Decor {
     const mesh = new THREE.InstancedMesh(geo, toonVC(), list.length);
     list.forEach((it, k) => {
       q.setFromAxisAngle(up, (it.r * Math.PI) / 2);
-      m4.compose(new THREE.Vector3(it.x + 0.5, it.y, it.z + 0.5), q, one);
+      // los antojos se apoyan sobre la mesa de abajo
+      let y = it.y;
+      if (BLOCKS[it.id].food) {
+        const below = BLOCKS[this.voxel.get(it.x, it.y - 1, it.z)];
+        if (below?.table) y -= 1 - below.table;
+      }
+      m4.compose(new THREE.Vector3(it.x + 0.5, y, it.z + 0.5), q, one);
       mesh.setMatrixAt(k, m4);
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -119,13 +139,25 @@ export class Decor {
   }
 
   refreshSigns() {
-    for (const sp of this.signs.values()) {
-      this.group.remove(sp);
-      sp.material.map.dispose();
-      sp.material.dispose();
-    }
+    for (const sp of this.signs.values()) freeSign(this.group, sp);
     this.signs.clear();
     for (const [i, it] of this.items) {
+      if (BLOCKS[it.id].logo) {
+        // letrero de Manitos de Amor: el logo por los dos lados
+        const g = new THREE.Group();
+        for (const side of [1, -1]) {
+          const p = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ map: manitosTexture(), toneMapped: false }));
+          p.position.z = side * 0.034;
+          if (side < 0) p.rotation.y = Math.PI;
+          g.add(p);
+        }
+        g.position.set(it.x + 0.5, it.y + 1.05, it.z + 0.5);
+        g.rotation.y = (it.r * Math.PI) / 2;
+        g.userData.logo = true;
+        this.group.add(g);
+        this.signs.set(i, g);
+        continue;
+      }
       if (!BLOCKS[it.id].sign) continue;
       const text = this.data?.signs?.[`${it.x},${it.y},${it.z}`] || '';
       if (!text) continue;
@@ -164,10 +196,7 @@ export class Decor {
   dispose() {
     for (const m of this.meshes.values()) m.dispose();
     this.scene.remove(this.group);
-    for (const sp of this.signs.values()) {
-      sp.material.map.dispose();
-      sp.material.dispose();
-    }
+    for (const sp of this.signs.values()) freeSign(this.group, sp);
     this.seatGeo?.dispose();
   }
 }

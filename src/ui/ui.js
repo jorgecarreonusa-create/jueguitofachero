@@ -59,6 +59,7 @@ export class UI {
 
   // Ventana con encabezado, pestañas opcionales y contenido re-dibujable.
   modal({ title, tabs = null, tab = null, render, onClose, narrow = false, closable = true }) {
+    const ui = this;
     const back = h('div', { class: 'modal-back' });
     const box = h('div', { class: `modal ${narrow ? 'narrow' : ''}` });
     const head = h('div', { class: 'modal-head' }, h('h2', {}, title));
@@ -92,7 +93,7 @@ export class UI {
           tabsEl.innerHTML = '';
           for (const t of tabs) {
             tabsEl.appendChild(
-              h('button', { class: `tab ${t.key === current ? 'on' : ''}`, onclick: () => { this.sfx('ui'); api.setTab(t.key); } }, t.label)
+              h('button', { class: `tab ${t.key === current ? 'on' : ''}`, onclick: () => { ui.sfx('ui'); api.setTab(t.key); } }, t.label)
             );
           }
         }
