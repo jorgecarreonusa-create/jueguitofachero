@@ -944,3 +944,26 @@ textarea.field { min-height: 90px; resize: none; font-size: 17px; }
 .mg-score.right { left: auto; right: calc(70px + var(--sar)); transform: none; }
 .mg-layer .orders { max-width: calc(100vw - 340px); }
 .order .nm { white-space: normal; line-height: 1.05; max-width: 86px; margin: 0 auto 2px; }
+
+/* ---------- Noche de defensa ---------- */
+.def-top .def-lucero { min-width: 118px; }
+.def-top .bar { width: 104px; height: 9px; margin: 3px auto 0; }
+.def-boss { position: absolute; left: 50%; transform: translateX(-50%); top: calc(74px + var(--sat)); display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); font-weight: 900; font-size: 14px; pointer-events: none; }
+.def-boss .bar { width: 140px; height: 9px; margin: 0; }
+.def-boss .bar > div { background: linear-gradient(90deg, #8b84b8, #cdb8f5); }
+#ui .mg-layer .def-boss, #ui .mg-layer .def-edge, #ui .mg-layer .def-pts { pointer-events: none; }
+.def-sub { bottom: auto; top: calc(24% + 52px); white-space: normal; text-align: center; max-width: 70vw; transition: opacity 0.3s; }
+.def-pad .def-fire { width: 86px; height: 86px; right: 92px; bottom: 0; background: rgba(255, 214, 230, 0.97); font-size: 34px; }
+.def-pad .def-revive { width: 74px; height: 74px; right: 184px; bottom: 14px; font-size: 30px; background: conic-gradient(#a8ecd0 var(--p, 0%), rgba(255, 255, 255, 0.95) 0); animation: defPulse 0.9s ease-in-out infinite; }
+@keyframes defPulse { 50% { transform: scale(1.08); } }
+.abtn.locked { opacity: 0.45; }
+.def-prep { transform: translateX(-62%); }
+.def-pts { position: absolute; left: 50%; transform: translateX(-62%); bottom: calc(84px + var(--sab)); padding: 4px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); font-weight: 900; font-size: 15px; color: var(--ink); box-shadow: 0 3px 0 rgba(90, 70, 104, 0.15); }
+.def-ready { position: absolute; right: calc(14px + var(--sar)); bottom: calc(206px + var(--sab)); min-height: 48px; }
+.def-edge { position: absolute; inset: 0; }
+.def-arrow { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(90, 70, 104, 0.25); }
+.def-arrow span { position: absolute; inset: -13px; display: flex; align-items: flex-start; justify-content: center; color: #8b84b8; font-size: 14px; }
+.def-arrow i { font-style: normal; font-size: 20px; }
+.def-arrow.danger { background: rgba(255, 214, 222, 0.95); animation: defPulse 0.6s ease-in-out infinite; }
+.def-arrow.danger span { color: #ff6f91; }
+.mg-layer.droning .def-prep, .mg-layer.droning .def-pts, .mg-layer.droning .def-ready { opacity: 0; pointer-events: none; }
