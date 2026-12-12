@@ -1,0 +1,17 @@
+{
+  "name": "Isla Nube",
+  "short_name": "Isla Nube",
+  "description": "Una isla flotante de bloques para construir, jugar y defender juntos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#ffe9f3",
+  "theme_color": "#ffd6e8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
