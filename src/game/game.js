@@ -13,6 +13,7 @@ import { Screens } from '../ui/screens.js';
 import { levelFromXp, ACHIEVEMENTS, questsFor } from './progression.js';
 import { dayKey } from '../../shared/rng.js';
 import '../minigames/index.js';
+import { MODES } from '../minigames/registry.js';
 
 const QUALITY = {
   baja: { pr: 1, fogFar: 85, particles: 0.4, aa: false, label: 'Baja' },
@@ -55,6 +56,7 @@ export class Game {
     });
     window.addEventListener('pagehide', () => this.saveNow());
     window.__isla = this; // útil para pruebas automáticas
+    this.modes = MODES;
   }
 
   guessQuality() {

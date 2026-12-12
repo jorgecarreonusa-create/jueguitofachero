@@ -193,20 +193,43 @@ export function generateExpedition(seed) {
   };
   {
     const a = a0;
-    const rr = radiusAt(a) - 2;
-    const sx = CX + Math.cos(a - dir * 0.5) * rr, sz = CZ + Math.sin(a - dir * 0.5) * rr;
-    const st = { x: sx, z: sz, y: Math.max(1, topAt(Math.floor(sx), Math.floor(sz))) };
+    // la orilla real: se busca hacia adentro hasta encontrar suelo de la isla
+    // (la forma es irregular y el borde teórico a veces cae en el aire)
+    let sx = CX, sz = CZ, sy = -1;
+    for (let rr = radiusAt(a) - 2; rr > 1; rr -= 0.5) {
+      sx = CX + Math.cos(a - dir * 0.5) * rr;
+      sz = CZ + Math.sin(a - dir * 0.5) * rr;
+      sy = topAt(Math.floor(sx), Math.floor(sz));
+      if (sy > 4) break;
+    }
+    const st = { x: sx, z: sz, y: Math.max(1, sy) };
     const i0 = islets[0];
     const toward = Math.atan2(st.z - i0.z, st.x - i0.x);
-    pathFrom(st, { x: i0.x + Math.cos(toward) * (i0.r - 0.7), z: i0.z + Math.sin(toward) * (i0.r - 0.7), y: i0.top }, 2.6, true);
+    const end0 = (() => {
+      for (let d = i0.r; d > 0; d -= 0.25) {
+        const x = i0.x + Math.cos(toward) * d, z = i0.z + Math.sin(toward) * d;
+        if (topAt(Math.floor(x), Math.floor(z)) === i0.top) return { x: Math.floor(x) + 0.5, z: Math.floor(z) + 0.5, y: i0.top };
+      }
+      return { x: i0.x, z: i0.z, y: i0.top };
+    })();
+    pathFrom(st, end0, 2.6, true);
     reserve(sx, sz, 2);
   }
+  // último bloque de tierra de una islita en una dirección (el círculo
+  // teórico no siempre coincide con las celdas que de verdad tienen suelo)
+  const shore = (I, ang) => {
+    for (let d = I.r; d > 0; d -= 0.25) {
+      const x = I.x + Math.cos(ang) * d, z = I.z + Math.sin(ang) * d;
+      if (topAt(Math.floor(x), Math.floor(z)) === I.top) return { x: Math.floor(x) + 0.5, z: Math.floor(z) + 0.5, y: I.top };
+    }
+    return { x: I.x, z: I.z, y: I.top };
+  };
   for (let k = 1; k < nIslets; k++) {
     const A = islets[k - 1], B = islets[k];
     const ang = Math.atan2(B.z - A.z, B.x - A.x);
     pathFrom(
-      { x: A.x + Math.cos(ang) * (A.r - 0.5), z: A.z + Math.sin(ang) * (A.r - 0.5), y: A.top },
-      { x: B.x - Math.cos(ang) * (B.r - 0.7), z: B.z - Math.sin(ang) * (B.r - 0.7), y: B.top },
+      shore(A, ang),
+      shore(B, ang + Math.PI),
       2.7 + k * 0.15,
       k === 1
     );
