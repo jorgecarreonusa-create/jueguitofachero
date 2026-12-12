@@ -7,7 +7,7 @@ import { VoxelWorld } from '../world/voxel.js';
 import { Sky } from '../world/sky.js';
 import { Decor } from '../world/decor.js';
 import { Stations } from '../world/stations.js';
-import { WoodenHeart, HEART_POS } from '../world/heart.js';
+import { WoodenHeart, HEART_POS, HEART_SEAT, HEART_WORDS, HEART_HALF_DEPTH, HEART_HALF_WIDTH } from '../world/heart.js';
 import { Particles } from '../world/particles.js';
 import { furnitureGeometry, toonVC } from '../world/models.js';
 import { PlayerController } from '../player/controller.js';
@@ -17,7 +17,7 @@ import { CameraRig } from '../player/camera.js';
 import { RemotePlayer } from '../player/remote.js';
 import { Hud } from '../ui/hud.js';
 import * as P from '../ui/panels.js';
-import { h, fmtTime, dampAngle } from '../core/util.js';
+import { h, fmtTime, damp, dampAngle } from '../core/util.js';
 import { HeartMoment } from './heartscene.js';
 import { capturePhoto, showPhoto } from './photo.js';
 import { IslandEvents } from './events.js';
@@ -475,7 +475,7 @@ export class Island {
     const g = this.game;
     const p = this.ctrl.pos;
     if (this.sitting) return { label: '⬆️ Levantarse', fn: () => this.standUp() };
-    if (g.profile.seen?.heart && p.distanceTo(HEART_POS) < 3.2) return { label: '💛 Mirar el corazón', fn: () => this.startHeart(false, false) };
+    if (g.profile.seen?.heart && this.nearHeartSeat(p)) return { label: '🤎 Sentarse en el corazón', fn: () => this.sitHeart() };
     const ev = this.events.interactAt(p);
     if (ev) return ev;
     const st = this.stations.nearest(p);
@@ -531,6 +531,8 @@ export class Island {
     this.sitting = { i: s.i, it, b, x: best.x, z: best.z, y: it.y + seatY, yaw: th, swing: !!b.swing, together: false };
     if (b.swing) this.decor.setSwingOccupied(s.i, true);
     this.ctrl.vel.set(0, 0, 0);
+    this.ctrl.pos.set(best.x, it.y + seatY, best.z);
+    this.ctrl.yaw = th;
     g.audio.sfx('pop');
     this.checkSitTogether();
   }
@@ -543,10 +545,85 @@ export class Island {
         this.sitting.together = true;
         g.stat('sitTogether', 1);
         g.album('pa:banca');
+        if (this.sitting.heart) {
+          // los dos sentados en la tabla del corazón: un besito
+          this.heartKiss();
+          if (!this.cine) g.ui.toast(`🤎 ${HEART_WORDS}`, 'pink', 4200);
+          return;
+        }
         this.particles.heartsUp(this.sitting.x, this.sitting.y + 1.4, this.sitting.z, 6);
         g.audio.sfx('giggle');
       }
     }
+  }
+
+  // ---------- la tabla del corazón ----------
+  nearHeartSeat(p) {
+    return p.z > HEART_SEAT.z && Math.hypot(p.x - HEART_SEAT.x, p.z - HEART_SEAT.z) < 2.4 && Math.abs(p.y - (HEART_POS.y - 1.6)) < 1.6;
+  }
+
+  // prefer: -1 lado izquierdo, 1 lado derecho, 0 el más cercano
+  sitHeart(prefer = 0) {
+    const g = this.game;
+    if (this.sitting?.heart) return true;
+    if (this.sitting) this.standUp();
+    const p = this.ctrl.pos;
+    let order = [...HEART_SEAT.spots];
+    if (prefer) order.sort((a, b) => (Math.sign(a) === prefer ? -1 : 0) - (Math.sign(b) === prefer ? -1 : 0));
+    else order.sort((a, b) => Math.abs(HEART_SEAT.x + a - p.x) - Math.abs(HEART_SEAT.x + b - p.x));
+    let best = null;
+    for (const ox of order) {
+      const px = HEART_SEAT.x + ox;
+      const taken = [...this.remotes.values()].some((r) => r.online && r.sitting && Math.hypot(r.pos.x - px, r.pos.z - HEART_SEAT.z) < 0.3);
+      if (!taken) {
+        best = ox;
+        break;
+      }
+    }
+    if (best === null) {
+      g.ui.toast('Ese lugar ya está ocupado 💕');
+      return false;
+    }
+    const y = HEART_SEAT.top - 0.25;
+    this.sitting = { heart: true, side: Math.sign(best), x: HEART_SEAT.x + best, z: HEART_SEAT.z, y, yaw: 0, it: { y: HEART_POS.y - 1.64 }, swing: false, together: false, kiss: 0, kissUntil: 0 };
+    this.ctrl.vel.set(0, 0, 0);
+    this.ctrl.pos.set(this.sitting.x, y, this.sitting.z);
+    this.ctrl.yaw = 0;
+    g.audio.sfx('pop');
+    this.checkSitTogether();
+    return true;
+  }
+
+  // Besito en la tabla del corazón (se sientan juntos y se acercan).
+  heartKiss({ relay = false } = {}) {
+    const g = this.game;
+    if (!this.sitting?.heart) {
+      const r = this.partner();
+      const rid = r ? [...this.remotes.entries()].find(([, v]) => v === r)?.[0] : null;
+      const left = rid ? String(g.session.myId) < String(rid) : true;
+      if (!this.sitHeart(left ? -1 : 1)) return;
+    }
+    const s = this.sitting;
+    s.together = true;
+    if (performance.now() < s.kissUntil - 500) {
+      if (relay) g.session.relay({ k: 'heartKiss' });
+      return;
+    }
+    s.kissUntil = performance.now() + 3600;
+    this.doEmote('beso', { silent: true, dur: 3.4 });
+    g.audio.sfx('kiss');
+    this.particles.heartsUp(HEART_SEAT.x, HEART_SEAT.top + 1.1, HEART_SEAT.z + 0.1, 10, '#ff8fb1');
+    this.particles.sparkle(HEART_SEAT.x, HEART_SEAT.top + 1.0, HEART_SEAT.z + 0.1, 8, '#ffe2b0', 0.9);
+    g.stat('heartKisses', 1);
+    if (relay) g.session.relay({ k: 'heartKiss' });
+  }
+
+  onHeartKissRelay() {
+    const g = this.game;
+    if (g.mode || this.cine || this.paused) return;
+    if (this.ctrl.pos.distanceTo(HEART_POS) > 5) return;
+    if (this.sitting?.heart && this.sitting.together) return;
+    this.heartKiss();
   }
 
   standUp() {
@@ -688,6 +765,7 @@ export class Island {
   }
 
   onRelay(from, d) {
+    if (d && d.k === 'heartKiss') return this.onHeartKissRelay();
     this.invites.onRelay(from, d);
   }
 
@@ -696,11 +774,11 @@ export class Island {
     if (!g.session.isOnline) return;
     const c = this.ctrl;
     const s = this.sitting;
-    const px = s ? s.x : c.pos.x, py = s ? s.y : c.pos.y, pz = s ? s.z : c.pos.z;
+    const px = c.pos.x, py = c.pos.y, pz = c.pos.z;
     const mode = g.mode;
     const st = {
       p: [Math.round(px * 100) / 100, Math.round(py * 100) / 100, Math.round(pz * 100) / 100],
-      yw: Math.round((s ? s.yaw : c.yaw) * 100) / 100,
+      yw: Math.round(c.yaw * 100) / 100,
       sp: s ? 0 : Math.round(c.speed * 10) / 10,
       g: s ? true : c.onGround,
       sit: s ? 1 : 0,
@@ -882,6 +960,7 @@ export class Island {
 
   onHeartMomentEnd(m) {
     const g = this.game, p = g.profile;
+    for (const r of this.remotes.values()) r.cineHide = false;
     p.seen = p.seen || {};
     const me = p.clientId;
     if (m.first && !p.seen.heart) {
@@ -908,10 +987,10 @@ export class Island {
     if (this.cine || g.mode || this.paused || (this.heartCooldown && performance.now() < this.heartCooldown)) return;
     const pos = this.ctrl.pos;
     const dx = pos.x - HEART_POS.x, dz = pos.z - HEART_POS.z, dy = pos.y + 1 - HEART_POS.y;
-    const near = dx * dx + dz * dz < 2.7 * 2.7 && Math.abs(dy) < 2.2 && pos.z > HEART.z;
+    const near = dx * dx + dz * dz < 3.3 * 3.3 && Math.abs(dy) < 2.6 && pos.z > HEART_POS.z;
     if (!near) return;
     const r = this.partner();
-    const partnerNear = !!(r && r.pos.distanceTo(HEART_POS) < 3.6);
+    const partnerNear = !!(r && r.pos.distanceTo(HEART_POS) < 4.2);
     const seen = p.seen?.heart, seenT = p.seen?.heartTogether;
     if (!seen) this.startHeart(true, partnerNear);
     else if (partnerNear && !seenT) this.startHeart(false, true);
@@ -1038,7 +1117,12 @@ export class Island {
       const mv = Math.hypot(inp.move.x, inp.move.y);
       if (!blocked && (mv > 0.6 || inp.wasPressed('jump'))) this.standUp();
       else {
-        let x = s.x, y = s.y, z = s.z;
+        let x = s.x, y = s.y, z = s.z, yaw = s.yaw;
+        if (s.heart) {
+          s.kiss = damp(s.kiss || 0, performance.now() < s.kissUntil ? 1 : 0, 5, dt);
+          x -= s.side * 0.09 * s.kiss;
+          yaw -= s.side * 0.8 * s.kiss;
+        }
         if (s.swing) {
           const a = this.decor.swingAngle(s.i), L = 1.55;
           x = s.it.x + 0.5 - L * Math.sin(a) * Math.sin(s.yaw);
@@ -1047,7 +1131,7 @@ export class Island {
         }
         c.pos.set(x, y, z);
         c.renderY = y;
-        c.yaw = s.yaw;
+        c.yaw = yaw;
         c.speed = 0;
         c.onGround = true;
       }
@@ -1056,6 +1140,14 @@ export class Island {
       const move = blocked || modal ? { x: 0, y: 0 } : inp.move;
       const jump = !blocked && !modal && inp.isDown('jump');
       c.update(dt, move, this.rig.yaw, { jump, speedMul: mode?.speedMul || 1 });
+      // el marco del corazón es sólido: no se atraviesa caminando
+      {
+        const dz = c.pos.z - HEART_POS.z, lim = HEART_HALF_DEPTH + 0.3;
+        if (Math.abs(dz) < lim && Math.abs(c.pos.x - HEART_POS.x) < HEART_HALF_WIDTH && c.pos.y < HEART_POS.y + 1.6 && c.pos.y > HEART_POS.y - 2.4) {
+          c.pos.z = HEART_POS.z + (dz >= 0 ? lim : -lim);
+          if (c.vel) c.vel.z = 0;
+        }
+      }
       if (c.justJumped) {
         c.justJumped = false;
         g.audio.sfx('jump', { vol: 0.6 });
@@ -1090,7 +1182,16 @@ export class Island {
     this.shadow.visible = av.root.visible;
 
     // cámara
-    if (this.cine) this.cine.update(dt);
+    if (this.cine) {
+      this.cine.update(dt);
+      // en la escena especial, nadie de pie tapa la cámara
+      if (this.cine) {
+        const cp = g.camera.position;
+        if (!this.sitting && av.root.visible) av.root.visible = cp.distanceTo(tmpV.set(c.pos.x, c.pos.y + 0.9, c.pos.z)) > 1.6;
+        this.shadow.visible = av.root.visible;
+        for (const r of this.remotes.values()) r.cineHide = !r.sitting && cp.distanceTo(tmpV.set(r.pos.x, r.pos.y + 0.9, r.pos.z)) < 1.6;
+      }
+    }
     else if (this.portraitOn) this.portraitCam(dt);
     else if (!(mode && mode.cameraUpdate && mode.cameraUpdate(dt))) this.rig.update(dt, { x: c.pos.x, y: c.renderY, z: c.pos.z }, this.voxel);
 

@@ -11,6 +11,7 @@ export class RemotePlayer {
   constructor(scene, member) {
     this.scene = scene;
     this.id = member.id;
+    this.id = member.id;
     this.name = member.name || 'Pareja';
     this.avatar = new Avatar(member.look || {}, this.name);
     scene.add(this.avatar.root);
@@ -69,7 +70,7 @@ export class RemotePlayer {
       const first = this.lastEi === -1;
       this.lastEi = st.ei;
       if (!first && st.em) {
-        this.avatar.playEmote(st.em, st.em === 'sentarse' ? 6 : 2.4);
+        this.avatar.playEmote(st.em, st.em === 'sentarse' ? 6 : st.em === 'beso' ? 3.4 : 2.4);
         this.emote = st.em;
         this.emoteAt = performance.now();
       }
@@ -80,7 +81,7 @@ export class RemotePlayer {
 
   // now: reloj de sesión (sincronizado con el servidor)
   update(dt, now, world) {
-    const show = this.online && this.hasState && this.visible && !(this.st && this.st.mg);
+    const show = this.online && this.hasState && this.visible && !this.cineHide && !(this.st && this.st.mg);
     this.avatar.root.visible = show;
     this.shadow.visible = show;
     if (!show) {

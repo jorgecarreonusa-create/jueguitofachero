@@ -1,8 +1,8 @@
 // El momento del corazón de madera: la cámara se acerca, suena una melodía,
-// salen corazoncitos y aparece la fecha. Si están los dos, se abrazan y se toma
-// una foto recuerdo.
+// salen corazoncitos y aparece la fecha. Si están los dos, se sientan juntos en
+// la tabla del corazón, se dan un besito y se toma una foto recuerdo.
 import * as THREE from 'three';
-import { HEART_POS, HEART_DATE } from '../world/heart.js';
+import { HEART_POS, HEART_DATE, HEART_WORDS, HEART_SEAT } from '../world/heart.js';
 import { h, smoothstep } from '../core/util.js';
 import { capturePhoto, showPhoto } from './photo.js';
 
@@ -18,8 +18,11 @@ export class HeartMoment {
     this.cam = g.camera;
     this.p0 = this.cam.position.clone();
     this.l0 = this.cam.position.clone().add(this.cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(4));
-    this.p1 = HEART_POS.clone().add(new THREE.Vector3(0.1, 0.42, 1.95));
-    this.l1 = HEART_POS.clone().add(new THREE.Vector3(0, 0.42, 0));
+    // plano completo del corazón y, después, acercamiento lento a la tabla
+    this.p1 = HEART_POS.clone().add(new THREE.Vector3(0.15, 0.05, 3.3));
+    this.l1 = HEART_POS.clone().add(new THREE.Vector3(0, -0.05, 0));
+    this.p2 = new THREE.Vector3(HEART_SEAT.x + 0.04, HEART_SEAT.top + 0.2, HEART_SEAT.z + 1.4);
+    this.l2 = new THREE.Vector3(HEART_SEAT.x, HEART_SEAT.top - 0.06, HEART_SEAT.z);
     this.look = new THREE.Vector3();
     this.melodyAt = 1.0;
     this.dateAt = 2.4;
@@ -55,7 +58,7 @@ export class HeartMoment {
     }
     if (!this.flags.date && t >= this.dateAt) {
       this.flags.date = true;
-      this.dateEl = h('div', { class: 'special-date' }, HEART_DATE, h('small', {}, this.together ? 'Algo hecho con cariño, para los dos 🤎' : 'Algo hecho con cariño 🤎'));
+      this.dateEl = h('div', { class: 'special-date' }, HEART_DATE, h('small', {}, `${HEART_WORDS} 🤎`));
       g.uiRoot.appendChild(this.dateEl);
     }
     // cámara
@@ -68,16 +71,16 @@ export class HeartMoment {
       if (other) mid.add(other).multiplyScalar(0.5);
       if (!this.flags.hug) {
         this.flags.hug = true;
-        isl.faceTowards(other || HEART_POS);
-        isl.doEmote('abrazo', { silent: true, dur: 3.2 });
-        g.audio.sfx('hug');
-        isl.particles.heartsUp(mid.x, mid.y + 1.4, mid.z, 14);
+        this.fadeDate();
+        // se sientan juntos en la tabla del corazón y se dan un besito
+        isl.heartKiss({ relay: true });
+        isl.particles.heartsUp(mid.x, mid.y + 1.4, mid.z, 8);
         this.camFrom = this.cam.position.clone();
         this.lookFrom = this.look.clone();
       }
       const k = smoothstep(this.hugAt, this.hugAt + 1.3, t);
-      const camTo = mid.clone().add(new THREE.Vector3(0.6, 1.45, 2.3));
-      const lookTo = mid.clone().add(new THREE.Vector3(0, 1.0, 0));
+      const camTo = new THREE.Vector3(HEART_SEAT.x + 0.35, HEART_SEAT.top + 0.55, HEART_SEAT.z + 2.6);
+      const lookTo = new THREE.Vector3(HEART_SEAT.x, HEART_SEAT.top + 0.4, HEART_SEAT.z);
       pos = this.camFrom.clone().lerp(camTo, k);
       look = this.lookFrom.clone().lerp(lookTo, k);
       if (!this.flags.photo && t >= this.photoAt) {
@@ -85,7 +88,10 @@ export class HeartMoment {
         this.cam.position.copy(pos);
         this.cam.lookAt(look);
         const names = isl.coupleNames();
-        this.photo = capturePhoto(g.renderer, isl.scene, this.cam, { title: `💛 ${HEART_DATE} 💛`, sub: `${names} · Isla Nube`, warm: true });
+        const tags = [isl.avatar.tag, ...[...isl.remotes.values()].map((r) => r.avatar.tag)].filter(Boolean);
+        tags.forEach((tg) => (tg.visible = false));
+        this.photo = capturePhoto(g.renderer, isl.scene, this.cam, { title: `💛 ${HEART_DATE} 💛`, sub: `${HEART_WORDS} · ${names}`, warm: true });
+        tags.forEach((tg) => (tg.visible = true));
         g.uiRoot.appendChild(h('div', { class: 'photo-flash' }));
         g.audio.sfx('shutter');
         setTimeout(() => document.querySelector('.photo-flash')?.remove(), 600);
@@ -93,14 +99,28 @@ export class HeartMoment {
     } else {
       const k = smoothstep(0, 2.6, t);
       pos = tmp.copy(this.p0).lerp(this.p1, k);
-      const sway = Math.sin(t * 0.5) * 0.12 * k;
-      pos.x += sway;
       look = this.look.copy(this.l0).lerp(this.l1, k);
+      if (this.first && !this.together) {
+        // se acerca despacito a la tabla para leer la fecha tallada
+        if (t >= 5.6) this.fadeDate();
+        const k2 = smoothstep(5.6, 8.4, t);
+        pos.lerp(this.p2, k2);
+        look.lerp(this.l2, k2);
+      }
+      const sway = Math.sin(t * 0.5) * 0.1 * k;
+      pos.x += sway;
     }
     this.cam.position.copy(pos);
     this.look.copy(look);
     this.cam.lookAt(look);
     if (t >= this.duration) this.finish();
+  }
+
+  fadeDate() {
+    if (this.flags.fade || !this.dateEl) return;
+    this.flags.fade = true;
+    this.dateEl.style.transition = 'opacity 0.8s';
+    this.dateEl.style.opacity = '0';
   }
 
   finish() {
