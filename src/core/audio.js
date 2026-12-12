@@ -10,6 +10,7 @@ const THEMES = {
   defense: { bpm: 104, root: 62, chords: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -2, 2]], scale: [0, 3, 5, 7, 10], lead: 'pluck', density: 0.6, pad: 0.05, bass: 0.12, oct: 12, drums: true },
   hide: { bpm: 96, root: 60, chords: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]], scale: [0, 3, 5, 7, 10], lead: 'pizz', density: 0.5, pad: 0.03, bass: 0.1, oct: 12 },
   expedition: { bpm: 92, root: 69, chords: [[0, 4, 7, 11], [2, 5, 9, 12], [-3, 0, 4, 7], [-5, -1, 2, 7]], scale: [0, 2, 4, 7, 9, 11], lead: 'box', density: 0.5, pad: 0.06, bass: 0.08, oct: 12 },
+  karts: { bpm: 138, root: 67, chords: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [7, 11, 14]], scale: [0, 2, 4, 7, 9, 12], lead: 'pluck', density: 0.8, pad: 0.04, bass: 0.12, oct: 12, drums: true },
   menu: { bpm: 76, root: 65, chords: [[0, 4, 7, 11], [-7, -3, 0, 4], [-3, 0, 4, 7], [-5, -1, 2, 7]], scale: [0, 2, 4, 7, 9], lead: 'box', density: 0.4, pad: 0.07, bass: 0.05, oct: 12 },
 };
 

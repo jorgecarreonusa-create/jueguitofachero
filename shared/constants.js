@@ -39,6 +39,7 @@ export const STATIONS = {
   campana: { x: 29, z: 31, r: 1, label: 'Campanita de la noche' },
   lucero: { x: 32, z: 32, r: 1, label: 'Lucero de la isla' },
   carrera: { x: 40, z: 27, r: 1, label: 'Carrera de nubes' },
+  karts: { x: 20, z: 27, r: 1, label: 'Carrera de carritos' },
   buzon: { x: 36, z: 37, r: 0, label: 'Buzón' },
 };
 
