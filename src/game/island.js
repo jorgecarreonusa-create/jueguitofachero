@@ -1,7 +1,7 @@
 // La isla principal: mundo de bloques, jugador, pareja, construir, interactuar,
 // día/noche, eventos, foto y el rincón especial.
 import * as THREE from 'three';
-import { WORLD_X, WORLD_Y, WORLD_Z, SPAWN, HEART, POS_HZ, isProtected } from '../../shared/constants.js';
+import { WORLD_X, WORLD_Y, WORLD_Z, SPAWN, HEART, POS_HZ, isProtected, STATIONS } from '../../shared/constants.js';
 import { BLOCKS, ID, isModel } from '../../shared/blocks.js';
 import { VoxelWorld } from '../world/voxel.js';
 import { Sky } from '../world/sky.js';
@@ -467,8 +467,25 @@ export class Island {
       case 'personalizar': return P.customizePanel(this);
       case 'buzon': return P.mailboxPanel(this);
       case 'lucero': return P.luceroPanel(this);
+      case 'guia': return P.guidePanel(this);
       default: return null;
     }
+  }
+
+  // atajo de la guía: aparece frente a una estación
+  travelTo(key) {
+    const st = STATIONS[key];
+    if (!st || this.away || this.game.mode) return;
+    const v = this.mainVoxel;
+    const c = this.ctrl;
+    const fx = st.x + 0.5, fz = st.z + st.r + 2.5;
+    const y = v.groundBelow(fx, 30, fz);
+    this.particles.burst(c.pos.x, c.pos.y + 0.8, c.pos.z, '#ffffff', 14);
+    c.teleport(fx, y + 0.05, fz);
+    this.unstuck();
+    this.rig.yaw = 0; // mirando hacia la estación (-z)
+    this.particles.sparkle(fx, y + 1, fz, 14, '#ffe08a', 0.8);
+    this.game.audio.sfx('portal', { vol: 0.5 });
   }
 
   showRoomCode(highlight = false) {
