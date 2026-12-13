@@ -1,0 +1,16 @@
+# Configuración para Render (https://render.com) — ver COMO_PUBLICAR.md.
+# Un solo servicio web gratuito: compila el juego y corre el servidor de salas.
+services:
+  - type: web
+    name: isla-nube
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --omit=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
