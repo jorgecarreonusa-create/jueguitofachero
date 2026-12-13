@@ -162,6 +162,10 @@ try {
         if (p.z > 1 || sx < 0 || sy < 0 || sx > innerWidth || sy > innerHeight) continue;
         const under = document.elementFromPoint(sx, sy);
         if (!under || !(under.tagName === 'CANVAS' || under.classList.contains('look-zone'))) continue;
+        // que se vea: sin una florecita o un mueble entre la cámara y el suelo
+        const o = g.camera.position.clone();
+        const hit = isl.pick(o, c.pos.clone().set(x + 0.5, y + 1, z + 0.5).sub(o).normalize());
+        if (!hit || hit.x !== x || hit.y !== y || hit.z !== z || hit.ny !== 1) continue;
         return [x, y, z];
       }
     }
